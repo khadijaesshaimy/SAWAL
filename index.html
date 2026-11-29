@@ -506,6 +506,18 @@
     .reply-meta { font-size: 0.8rem; color: var(--author-r-color); font-weight: 700; margin-bottom: 3px; }
     .reply-text { font-size: 0.9rem; white-space: pre-line; }
 
+    .liked-by-list {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .liked-by-list strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
     .like-btn {
       background: var(--bg-soft);
       color: var(--text-main);
@@ -937,27 +949,78 @@
       qFilePreview.innerHTML = renderAttachmentHtml(pendingQuestionAttachment);
     }
 
+    function normalizeLikedByUsers(r) {
+      const ids = Array.isArray(r.likedBy) ? r.likedBy : [];
+      const rawUsers = Array.isArray(r.likedByUsers) ? r.likedByUsers : [];
+      const map = new Map();
+
+      rawUsers.forEach(u => {
+        if (!u) return;
+        if (typeof u === "string") {
+          const clean = u.trim();
+          if (clean) map.set(clean.toLowerCase(), { id: null, name: clean });
+        } else if (u.id || u.name) {
+          const key = u.id || String(u.name || "").trim().toLowerCase();
+          map.set(key, {
+            id: u.id || null,
+            name: (u.name || "").trim() || (u.id === currentUser?.id ? (currentUser?.name || "Membre") : "Membre")
+          });
+        }
+      });
+
+      ids.forEach(uid => {
+        if (!uid) return;
+        const alreadyExists = Array.from(map.values()).some(item => item.id === uid);
+        if (!alreadyExists) {
+          map.set(uid, {
+            id: uid,
+            name: uid === currentUser?.id ? (currentUser?.name || "Vous") : "Membre"
+          });
+        }
+      });
+
+      return Array.from(map.values());
+    }
+
     function getReplyLikesCount(r) {
+      const users = normalizeLikedByUsers(r);
+      if (users.length > 0) return users.length;
       if (Array.isArray(r.likedBy)) return r.likedBy.length;
       return r.likes || 0;
     }
 
     function hasUserLikedReply(r) {
       if (!currentUser?.id) return false;
-      return Array.isArray(r.likedBy) && r.likedBy.includes(currentUser.id);
+      const inIds = Array.isArray(r.likedBy) && r.likedBy.includes(currentUser.id);
+      const inUsers = normalizeLikedByUsers(r).some(u => u.id === currentUser.id);
+      return inIds || inUsers;
+    }
+
+    function getLikedNamesText(r) {
+      const users = normalizeLikedByUsers(r);
+      if (!users.length) return "";
+      return users.map(u => u.name).filter(Boolean).join(", ");
     }
 
     function ensureReplyIds(q) {
-      q.replies = (q.replies || []).map((r, i) => ({
-        id: r.id || ("rep_" + (q.id || "q") + "_" + i + "_" + Math.random().toString(36).slice(2, 6)),
-        authorId: r.authorId || null,
-        author: r.author || "Membre",
-        text: r.text || "",
-        link: r.link || "",
-        attachment: r.attachment || null,
-        likedBy: Array.isArray(r.likedBy) ? [...r.likedBy] : [],
-        likes: Array.isArray(r.likedBy) ? r.likedBy.length : (r.likes || 0)
-      }));
+      q.replies = (q.replies || []).map((r, i) => {
+        const users = normalizeLikedByUsers(r);
+        const likedBy = Array.isArray(r.likedBy) && r.likedBy.length
+          ? [...new Set(r.likedBy)]
+          : users.map(u => u.id).filter(Boolean);
+
+        return {
+          id: r.id || ("rep_" + (q.id || "q") + "_" + i + "_" + Math.random().toString(36).slice(2, 6)),
+          authorId: r.authorId || null,
+          author: r.author || "Membre",
+          text: r.text || "",
+          link: r.link || "",
+          attachment: r.attachment || null,
+          likedBy,
+          likedByUsers: users,
+          likes: users.length || likedBy.length || (r.likes || 0)
+        };
+      });
       return q.replies;
     }
 
@@ -1177,12 +1240,14 @@
         myRepliesEl.innerHTML = "";
         myAnsweredEntries.forEach(({ q, r }) => {
           const subj = SUBJECTS.find(s => s.id === normalizeSubjectId(q.subject)) || SUBJECTS[0];
+          const likedNames = getLikedNamesText(r);
           const row = document.createElement("div");
           row.className = "profile-item-card";
           row.innerHTML = `
             <div style="flex:1; min-width:200px;">
               <div class="profile-item-title">Sur : ${escapeHtml(q.title || "Question")}</div>
               <div class="profile-item-meta">${escapeHtml(subj.label)} • ${escapeHtml(r.text || (r.attachment ? r.attachment.name : "Pièce jointe"))}</div>
+              <div class="liked-by-list"><strong>Aimé par :</strong> ${likedNames ? escapeHtml(likedNames) : "Aucun j'aime pour l'instant."}</div>
             </div>
             <div class="profile-item-actions">
               <button type="button" class="btn btn-secondary btn-sm open-btn">Ouvrir matière</button>
@@ -1226,6 +1291,7 @@
           ${orderedReplies.length ? orderedReplies.map((r) => {
             const liked = hasUserLikedReply(r);
             const likesCount = getReplyLikesCount(r);
+            const likedNames = getLikedNamesText(r);
             return `
               <div class="reply-item">
                 <div class="reply-content">
@@ -1233,6 +1299,7 @@
                   ${r.text ? `<div class="reply-text">${escapeHtml(r.text)}</div>` : ""}
                   ${r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener noreferrer" class="ref-link">🔗 ${escapeHtml(r.link)}</a>` : ""}
                   ${renderAttachmentHtml(r.attachment)}
+                  <div class="liked-by-list"><strong>Aimé par :</strong> ${likedNames ? escapeHtml(likedNames) : "Aucun j'aime pour l'instant."}</div>
                 </div>
                 <div class="reply-actions">
                   <button type="button" class="like-btn ${liked ? "liked" : ""}" data-rid="${escapeHtml(r.id)}">👍 ${likesCount}</button>
@@ -1313,6 +1380,7 @@
           link,
           attachment: replyAttachment || null,
           likedBy: [],
+          likedByUsers: [],
           likes: 0
         });
         saveQuestionsLocal();
@@ -1329,17 +1397,30 @@
           const replies = ensureReplyIds(q);
           const target = replies.find(item => item.id === btn.dataset.rid);
           if (!target) return;
+
           const likedBy = Array.isArray(target.likedBy) ? [...target.likedBy] : [];
+          let likedByUsers = normalizeLikedByUsers(target);
           const idx = likedBy.indexOf(currentUser.id);
+
           if (idx >= 0) {
             likedBy.splice(idx, 1);
+            likedByUsers = likedByUsers.filter(u => u.id !== currentUser.id);
           } else {
             likedBy.push(currentUser.id);
+            likedByUsers = likedByUsers.filter(u => u.id !== currentUser.id);
+            likedByUsers.push({
+              id: currentUser.id,
+              name: currentUser.name || "Membre"
+            });
           }
+
           target.likedBy = likedBy;
+          target.likedByUsers = likedByUsers;
           target.likes = likedBy.length;
           saveQuestionsLocal();
-          if (firestoreSync?.updateQuestion) await firestoreSync.updateQuestion(q.id, { replies });
+          if (firestoreSync?.updateQuestion) {
+            await firestoreSync.updateQuestion(q.id, { replies: q.replies });
+          }
           refreshCurrentView();
         });
       });
