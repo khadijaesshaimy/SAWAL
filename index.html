@@ -149,17 +149,6 @@
       margin-bottom: 14px;
     }
 
-    .attachment-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     .attached-img {
       display: block;
       max-width: 100%;
@@ -613,7 +602,7 @@
     <div class="onboarding-card">
       <div class="brand-badge">SAWAL</div>
       <h1>Créer un compte</h1>
-      <p class="subtitle">Rejoins l'espace d'entraide et de questions-réponses.</p>
+      <p class="subtitle">Rejoignez l'espace d'entraide et de questions-réponses.</p>
 
       <div id="onboardingError" class="error-msg hidden"></div>
 
@@ -667,8 +656,8 @@
 
     <section id="subjectsScreen" class="page-container">
       <div class="subjects-heading">
-        <h1>Choisis une matière</h1>
-        <p>Clique sur une matière pour ouvrir uniquement ses questions et réponses.</p>
+        <h1>Choisissez une matière</h1>
+        <p>Cliquez sur une matière pour ouvrir uniquement ses questions et réponses.</p>
       </div>
       <div id="subjectsGrid" class="subjects-grid"></div>
     </section>
@@ -684,7 +673,7 @@
     <section id="profileScreen" class="page-container hidden">
       <div class="subjects-heading">
         <h1>Mon profil</h1>
-        <p>Tes informations, tes questions et tes réponses dans SAWAL.</p>
+        <p>Vos informations, vos questions et vos réponses dans SAWAL.</p>
       </div>
       <div class="card-box">
         <div class="stats-grid">
@@ -719,11 +708,11 @@
         <form id="questionForm">
           <div class="form-group">
             <label for="qTitle">Titre de la question</label>
-            <input type="text" id="qTitle" placeholder="Résumé clair de ta question" required />
+            <input type="text" id="qTitle" placeholder="Résumé clair de votre question" required />
           </div>
           <div class="form-group">
             <label for="qBody">Détails</label>
-            <textarea id="qBody" placeholder="Explique ton problème ou ce que tu as déjà essayé..." required></textarea>
+            <textarea id="qBody" placeholder="Expliquez votre problème ou ce que vous avez déjà essayé..." required></textarea>
           </div>
 
           <div class="attachment-box">
@@ -1116,7 +1105,9 @@
     }
 
     function renderProfileScreen() {
-      const myQuestions = questions.filter(q => isOwner(q.authorId, q.author));
+      const myQuestions = questions
+        .filter(q => isOwner(q.authorId, q.author))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const myAnsweredEntries = [];
       let myRepliesCount = 0;
 
@@ -1133,7 +1124,7 @@
       document.getElementById("statQuestions").textContent = String(myQuestions.length);
       document.getElementById("statReplies").textContent = String(myRepliesCount);
       document.getElementById("profileDetails").textContent =
-        `Nom : ${currentUser?.name || ""} — E-mail : ${currentUser?.email || ""}`;
+        `Nom : ${currentUser?.name || ""} — Adresse e-mail : ${currentUser?.email || ""}`;
 
       const myQuestionsEl = document.getElementById("myQuestionsList");
       if (!myQuestions.length) {
@@ -1234,7 +1225,7 @@
         </div>
         <form class="reply-form">
           <div class="reply-form-top">
-            <input type="text" class="reply-text-input" placeholder="Écrire une réponse..." />
+            <input type="text" class="reply-text-input" placeholder="Rédiger une réponse..." />
             <button type="submit" class="btn btn-reply-green btn-sm">Répondre</button>
           </div>
           <div class="reply-form-extras">
@@ -1291,7 +1282,7 @@
         const text = textInput.value.trim();
         const link = linkInput.value.trim();
         if (!text && !link && !replyAttachment) {
-          showToast("Ajoute un texte, un lien ou un fichier");
+          showToast("Veuillez saisir un texte, un lien ou joindre un fichier.");
           return;
         }
         const replies = ensureReplyIds(q);
@@ -1301,7 +1292,7 @@
           author: currentUser?.name || "Membre",
           text,
           link,
-          attachment: replyAttachment,
+          attachment: replyAttachment || null,
           likedBy: [],
           likes: 0
         });
@@ -1424,7 +1415,7 @@
       const name = document.getElementById("userName").value.trim();
       const email = document.getElementById("userEmail").value.trim();
       if (!name || !email) {
-        onboardingError.textContent = "Merci de remplir le nom et l'adresse e-mail.";
+        onboardingError.textContent = "Veuillez renseigner votre nom complet et votre adresse e-mail.";
         onboardingError.classList.remove("hidden");
         return;
       }
@@ -1479,7 +1470,7 @@
         subject: normalizeSubjectId(selectedSubjectId),
         title,
         body,
-        attachment: pendingQuestionAttachment,
+        attachment: pendingQuestionAttachment || null,
         authorId: currentUser?.id || null,
         author: currentUser?.name || "Membre",
         createdAt: Date.now(),
