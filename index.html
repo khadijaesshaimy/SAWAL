@@ -439,7 +439,7 @@
     .q-header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .q-header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .q-author { font-size: 0.84rem; color: var(--author-q-color); font-weight: 700; }
-    .q-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .q-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
     .q-body { color: var(--text-main); font-size: 0.94rem; margin-bottom: 14px; white-space: pre-line; }
 
     .replies-box {
@@ -512,6 +512,29 @@
 
     .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
     .stat-label { font-size: 0.82rem; color: var(--text-muted); }
+
+    .profile-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+    }
+
+    .profile-item-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .profile-item-title { font-weight: 700; font-size: 0.94rem; }
+    .profile-item-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .profile-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -590,7 +613,7 @@
     <section id="profileScreen" class="page-container hidden">
       <div class="subjects-heading">
         <h1>Mon profil</h1>
-        <p>Tes informations et ta participation dans SAWAL.</p>
+        <p>Tes informations, tes questions et tes réponses dans SAWAL.</p>
       </div>
       <div class="card-box">
         <div class="stats-grid">
@@ -605,6 +628,12 @@
         </div>
         <p id="profileDetails" style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;"></p>
         <button type="button" id="openEditAccountBtn" class="btn btn-secondary btn-sm">Modifier mon compte</button>
+
+        <h2 class="profile-section-title">Mes questions</h2>
+        <div id="myQuestionsList"></div>
+
+        <h2 class="profile-section-title">Mes réponses</h2>
+        <div id="myRepliesList"></div>
       </div>
     </section>
 
@@ -672,6 +701,21 @@
       { id: "science-dingenieur", label: "Science d'ingénieur", cls: "mat-science-dingenieur" },
       { id: "communication", label: "Communication", cls: "mat-communication" }
     ];
+
+    function normalizeSubjectId(raw) {
+      const clean = String(raw || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+      if (clean.includes("math")) return "mathematique";
+      if (clean.includes("phys")) return "physique";
+      if (clean.includes("prog")) return "programmation";
+      if (clean.includes("info")) return "informatique";
+      if (clean.includes("science") || clean.includes("ingenieur")) return "science-dingenieur";
+      if (clean.includes("comm")) return "communication";
+      return clean || "mathematique";
+    }
 
     const USER_KEY = "sawal_user_v1";
     const QUESTIONS_KEY = "sawal_questions_v1";
@@ -794,6 +838,29 @@
       return [...replies].sort((a, b) => getReplyLikesCount(b) - getReplyLikesCount(a));
     }
 
+    async function deleteQuestionById(qId) {
+      const target = questions.find(item => item.id === qId);
+      if (!target || !isOwner(target.authorId, target.author)) return;
+      questions = questions.filter(item => item.id !== qId);
+      saveQuestionsLocal();
+      if (firestoreSync?.deleteQuestion) await firestoreSync.deleteQuestion(qId);
+      refreshCurrentView();
+    }
+
+    async function deleteReplyById(qId, rId) {
+      const targetQ = questions.find(item => item.id === qId);
+      if (!targetQ) return;
+      const replies = ensureReplyIds(targetQ);
+      const targetR = replies.find(item => item.id === rId);
+      if (!targetR || !isOwner(targetR.authorId, targetR.author)) return;
+      targetQ.replies = replies.filter(item => item.id !== rId);
+      saveQuestionsLocal();
+      if (firestoreSync?.updateQuestion) {
+        await firestoreSync.updateQuestion(targetQ.id, { replies: targetQ.replies });
+      }
+      refreshCurrentView();
+    }
+
     function setActiveNavTab(tabName) {
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -814,7 +881,12 @@
     }
 
     window.__applyCloudQuestions = (cloudItems) => {
-      questions = cloudItems;
+      questions = (cloudItems || []).map(item => ({
+        ...item,
+        subject: normalizeSubjectId(item.subject),
+        title: item.title || item.titre || item.questionTitle || "Question",
+        body: item.body || item.details || item.description || ""
+      }));
       saveQuestionsLocal();
       refreshCurrentView();
     };
@@ -872,7 +944,8 @@
     }
 
     function goToSubjectQaScreen(subjectId) {
-      const subj = SUBJECTS.find(s => s.id === subjectId);
+      const normId = normalizeSubjectId(subjectId);
+      const subj = SUBJECTS.find(s => s.id === normId);
       if (!subj) return;
       selectedSubjectId = subj.id;
       searchQuery = "";
@@ -899,7 +972,7 @@
     function renderSubjectsGrid() {
       subjectsGrid.innerHTML = "";
       SUBJECTS.forEach(subj => {
-        const count = questions.filter(q => q.subject === subj.id).length;
+        const count = questions.filter(q => normalizeSubjectId(q.subject) === subj.id).length;
         const hasNew = Boolean(newSubjects[subj.id]);
         const tile = document.createElement("button");
         tile.type = "button";
@@ -918,22 +991,82 @@
 
     function renderProfileScreen() {
       const myQuestions = questions.filter(q => isOwner(q.authorId, q.author));
-      let myReplies = 0;
+      const myAnsweredEntries = [];
+      let myRepliesCount = 0;
+
       questions.forEach(q => {
-        (q.replies || []).forEach(r => {
-          if (isOwner(r.authorId, r.author)) myReplies += 1;
+        const replies = ensureReplyIds(q);
+        replies.forEach(r => {
+          if (isOwner(r.authorId, r.author)) {
+            myRepliesCount += 1;
+            myAnsweredEntries.push({ q, r });
+          }
         });
       });
+
       document.getElementById("statQuestions").textContent = String(myQuestions.length);
-      document.getElementById("statReplies").textContent = String(myReplies);
+      document.getElementById("statReplies").textContent = String(myRepliesCount);
       document.getElementById("profileDetails").textContent =
         `Nom : ${currentUser?.name || ""} — E-mail : ${currentUser?.email || ""}`;
+
+      const myQuestionsEl = document.getElementById("myQuestionsList");
+      if (!myQuestions.length) {
+        myQuestionsEl.innerHTML = `<p class="profile-item-meta">Aucune question publiée pour le moment.</p>`;
+      } else {
+        myQuestionsEl.innerHTML = "";
+        myQuestions.forEach(q => {
+          const subj = SUBJECTS.find(s => s.id === normalizeSubjectId(q.subject)) || SUBJECTS[0];
+          const row = document.createElement("div");
+          row.className = "profile-item-card";
+          row.innerHTML = `
+            <div>
+              <div class="profile-item-title">${escapeHtml(q.title || "Question")}</div>
+              <div class="profile-item-meta">${escapeHtml(subj.label)} • ${(q.replies || []).length} réponse(s)</div>
+            </div>
+            <div class="profile-item-actions">
+              <button type="button" class="btn btn-secondary btn-sm open-btn">Ouvrir matière</button>
+              <button type="button" class="btn btn-danger-soft btn-sm del-q-btn">Supprimer</button>
+            </div>
+          `;
+          row.querySelector(".open-btn").addEventListener("click", () => goToSubjectQaScreen(subj.id));
+          row.querySelector(".del-q-btn").addEventListener("click", () => deleteQuestionById(q.id));
+          myQuestionsEl.appendChild(row);
+        });
+      }
+
+      const myRepliesEl = document.getElementById("myRepliesList");
+      if (!myAnsweredEntries.length) {
+        myRepliesEl.innerHTML = `<p class="profile-item-meta">Aucune réponse donnée pour le moment.</p>`;
+      } else {
+        myRepliesEl.innerHTML = "";
+        myAnsweredEntries.forEach(({ q, r }) => {
+          const subj = SUBJECTS.find(s => s.id === normalizeSubjectId(q.subject)) || SUBJECTS[0];
+          const row = document.createElement("div");
+          row.className = "profile-item-card";
+          row.innerHTML = `
+            <div>
+              <div class="profile-item-title">Sur : ${escapeHtml(q.title || "Question")}</div>
+              <div class="profile-item-meta">${escapeHtml(subj.label)} • ${escapeHtml(r.text)}</div>
+            </div>
+            <div class="profile-item-actions">
+              <button type="button" class="btn btn-secondary btn-sm open-btn">Ouvrir matière</button>
+              <button type="button" class="btn btn-danger-soft btn-sm del-r-btn">Supprimer</button>
+            </div>
+          `;
+          row.querySelector(".open-btn").addEventListener("click", () => goToSubjectQaScreen(subj.id));
+          row.querySelector(".del-r-btn").addEventListener("click", () => deleteReplyById(q.id, r.id));
+          myRepliesEl.appendChild(row);
+        });
+      }
     }
 
     function buildQuestionCardElement(q, options = {}) {
-      const subj = SUBJECTS.find(s => s.id === q.subject) || SUBJECTS[0];
+      const subjId = normalizeSubjectId(q.subject);
+      const subj = SUBJECTS.find(s => s.id === subjId) || SUBJECTS[0];
       const orderedReplies = getOrderedReplies(q);
       const canDeleteQuestion = isOwner(q.authorId, q.author);
+      const qTitleText = q.title || q.titre || q.questionTitle || "Question sans titre";
+      const qBodyText = q.body || q.details || q.description || "";
 
       const card = document.createElement("article");
       card.className = "question-card";
@@ -949,8 +1082,8 @@
             ${canDeleteQuestion ? `<button type="button" class="btn btn-danger-soft btn-sm delete-q-btn">Supprimer</button>` : ""}
           </div>
         </div>
-        <h3 class="q-title">${escapeHtml(q.title)}</h3>
-        <p class="q-body">${escapeHtml(q.body)}</p>
+        <h3 class="q-title">${escapeHtml(qTitleText)}</h3>
+        ${qBodyText ? `<p class="q-body">${escapeHtml(qBodyText)}</p>` : ""}
         ${q.link ? `<a href="${escapeHtml(q.link)}" target="_blank" rel="noopener noreferrer" class="ref-link">🔗 ${escapeHtml(q.link)}</a>` : ""}
         ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ""}
         <div class="replies-box">
@@ -978,7 +1111,7 @@
       `;
 
       card.querySelector(".share-q-btn").addEventListener("click", () => {
-        const shareText = `${subj.label} — ${q.title}\n${window.location.href}`;
+        const shareText = `${subj.label} — ${qTitleText}\n${window.location.href}`;
         if (navigator.clipboard?.writeText) {
           navigator.clipboard.writeText(shareText).then(() => showToast("Lien et titre copiés")).catch(() => showToast("Partage prêt"));
         } else {
@@ -993,13 +1126,7 @@
 
       const delQBtn = card.querySelector(".delete-q-btn");
       if (delQBtn) {
-        delQBtn.addEventListener("click", async () => {
-          if (!isOwner(q.authorId, q.author)) return;
-          questions = questions.filter(item => item.id !== q.id);
-          saveQuestionsLocal();
-          if (firestoreSync?.deleteQuestion) await firestoreSync.deleteQuestion(q.id);
-          refreshCurrentView();
-        });
+        delQBtn.addEventListener("click", () => deleteQuestionById(q.id));
       }
 
       card.querySelector(".reply-form").addEventListener("submit", async (ev) => {
@@ -1043,17 +1170,7 @@
       });
 
       card.querySelectorAll(".delete-r-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const replies = ensureReplyIds(q);
-          const target = replies.find(item => item.id === btn.dataset.rid);
-          if (!target || !isOwner(target.authorId, target.author)) return;
-          q.replies = replies.filter(item => item.id !== target.id);
-          saveQuestionsLocal();
-          if (firestoreSync?.updateQuestion) {
-            await firestoreSync.updateQuestion(q.id, { replies: q.replies });
-          }
-          refreshCurrentView();
-        });
+        btn.addEventListener("click", () => deleteReplyById(q.id, btn.dataset.rid));
       });
 
       return card;
@@ -1071,7 +1188,7 @@
 
     function renderQuestionsForSelectedSubject() {
       const subj = SUBJECTS.find(s => s.id === selectedSubjectId);
-      let list = questions.filter(q => q.subject === selectedSubjectId);
+      let list = questions.filter(q => normalizeSubjectId(q.subject) === selectedSubjectId);
 
       if (sortMode === "unanswered") {
         list = list.filter(q => !(q.replies && q.replies.length));
@@ -1174,7 +1291,7 @@
 
       const newQ = {
         id: "q_" + Date.now(),
-        subject: selectedSubjectId,
+        subject: normalizeSubjectId(selectedSubjectId),
         title,
         body,
         link,
