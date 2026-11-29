@@ -62,4 +62,731 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 32px 28px;
-      box-shadow: var(--shadow-
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .onboarding-card h1 { font-size: 1.65rem; font-weight: 700; margin-bottom: 6px; }
+    .onboarding-card p.subtitle { color: var(--text-muted); font-size: 0.94rem; margin-bottom: 24px; }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-soft);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid #ffffff;
+    }
+
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-actions { display: flex; flex-direction: column; gap: 6px; }
+    .avatar-actions .optional-note { font-size: 0.78rem; color: var(--text-muted); }
+    .btn-row-inline { display: flex; gap: 8px; flex-wrap: wrap; }
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 110, 165, 0.14);
+    }
+
+    textarea { resize: vertical; min-height: 92px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-soft); color: var(--text-main); border-color: var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-reply-green {
+      background: var(--reply-green-bg);
+      color: var(--reply-green-text);
+      border-color: var(--reply-green-border);
+    }
+    .btn-reply-green:hover { background: var(--reply-green-hover); }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btn-danger-soft:hover { background: #fee2e2; }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px 18px; font-size: 0.98rem; margin-top: 6px; }
+
+    .error-msg {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand strong { font-size: 1.2rem; color: var(--text-main); }
+    .topbar-brand span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-soft);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .mini-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-chip-name { font-size: 0.88rem; font-weight: 600; }
+
+    .page-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 20px 60px;
+    }
+
+    .subjects-heading { margin-bottom: 18px; }
+    .subjects-heading h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; }
+    .subjects-heading p { font-size: 0.92rem; color: var(--text-muted); }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .subject-tile {
+      text-align: left;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: inherit;
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .subject-tile-title { font-size: 1.05rem; font-weight: 700; }
+    .subject-tile-sub { font-size: 0.84rem; opacity: 0.88; font-weight: 500; }
+
+    .nouveau-badge {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      white-space: nowrap;
+    }
+
+    .mat-mathematique { background: #e8f0fe; color: #1d4ed8; border-color: #c7d9fc; }
+    .mat-physique { background: #e6f6f1; color: #0f766e; border-color: #bce7da; }
+    .mat-programmation { background: #f2ecfe; color: #6d28d9; border-color: #dcd0fc; }
+    .mat-informatique { background: #e6f4fa; color: #0369a1; border-color: #bae3f5; }
+    .mat-science-dingenieur { background: #fef3e6; color: #b45309; border-color: #fbdcb5; }
+    .mat-communication { background: #fceef5; color: #9d174d; border-color: #f6cde2; }
+
+    .subject-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .active-subject-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+
+    .card-box, .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .questions-list { display: flex; flex-direction: column; gap: 16px; }
+    .q-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .q-header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-author { font-size: 0.84rem; color: var(--author-q-color); font-weight: 700; }
+    .q-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .q-body { color: var(--text-main); font-size: 0.94rem; margin-bottom: 14px; white-space: pre-line; }
+
+    .replies-box {
+      background: var(--bg-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .reply-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reply-meta { font-size: 0.8rem; color: var(--author-r-color); font-weight: 700; margin-bottom: 3px; }
+    .reply-text { font-size: 0.9rem; white-space: pre-line; }
+
+    .like-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reply-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .reply-form input { flex: 1; min-width: 200px; }
+  </style>
+</head>
+<body>
+  <section id="onboardingScreen" class="onboarding-wrapper">
+    <div class="onboarding-card">
+      <div class="brand-badge">SAWAL</div>
+      <h1>Créer un compte</h1>
+      <p class="subtitle">Rejoins l'espace d'entraide et de questions-réponses.</p>
+
+      <div id="onboardingError" class="error-msg hidden"></div>
+
+      <div class="avatar-picker">
+        <div id="avatarPreview" class="avatar-preview">SW</div>
+        <div class="avatar-actions">
+          <div class="btn-row-inline">
+            <label for="avatarInput" class="btn btn-secondary btn-sm" style="margin:0;">Choisir une photo</label>
+            <button type="button" id="clearAvatarBtn" class="btn btn-secondary btn-sm">Effacer</button>
+          </div>
+          <span class="optional-note">Photo optionnelle (JPG/PNG)</span>
+          <input type="file" id="avatarInput" accept="image/*" class="hidden" />
+        </div>
+      </div>
+
+      <form id="onboardingForm">
+        <div class="form-group">
+          <label for="userName">Nom complet *</label>
+          <input type="text" id="userName" placeholder="Ex : Khadija Esshaimy" required />
+        </div>
+        <div class="form-group">
+          <label for="userEmail">Adresse e-mail *</label>
+          <input type="email" id="userEmail" placeholder="nom@exemple.com" required />
+        </div>
+        <button type="submit" id="continueBtn" class="btn btn-primary btn-full">Continuer</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="mainShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <strong>SAWAL</strong>
+          <span id="screenIndicator">Matières</span>
+        </div>
+        <div class="user-chip">
+          <div id="topAvatar" class="mini-avatar">SW</div>
+          <span id="topUserName" class="user-chip-name">Utilisateur</span>
+          <button type="button" id="switchAccountBtn" class="btn btn-secondary btn-sm">Modifier</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="subjectsScreen" class="page-container">
+      <div class="subjects-heading">
+        <h1>Choisis une matière</h1>
+        <p>Clique sur une matière pour ouvrir uniquement ses questions et réponses.</p>
+      </div>
+      <div id="subjectsGrid" class="subjects-grid"></div>
+    </section>
+
+    <section id="subjectQaScreen" class="page-container hidden">
+      <div class="subject-top-bar">
+        <span id="activeSubjectBadge" class="active-subject-badge">Matière</span>
+        <button type="button" id="backToSubjectsBtn" class="btn btn-secondary btn-sm">← Retour aux matières</button>
+      </div>
+
+      <div class="card-box">
+        <h2 style="font-size:1rem; margin-bottom:12px;">Poser une question dans cette matière</h2>
+        <form id="questionForm">
+          <div class="form-group">
+            <label for="qTitle">Titre de la question</label>
+            <input type="text" id="qTitle" placeholder="Résumé clair de ta question" required />
+          </div>
+          <div class="form-group">
+            <label for="qBody">Détails</label>
+            <textarea id="qBody" placeholder="Explique ton problème ou ce que tu as déjà essayé..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Publier la question</button>
+        </form>
+      </div>
+
+      <div id="questionsList" class="questions-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const memoryFallback = {};
+    function readStore(key) {
+      try { return localStorage.getItem(key); } catch (_) { return memoryFallback[key] || null; }
+    }
+    function writeStore(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) { memoryFallback[key] = val; }
+    }
+
+    const SUBJECTS = [
+      { id: "mathematique", label: "Mathématique", cls: "mat-mathematique" },
+      { id: "physique", label: "Physique", cls: "mat-physique" },
+      { id: "programmation", label: "Programmation", cls: "mat-programmation" },
+      { id: "informatique", label: "Informatique", cls: "mat-informatique" },
+      { id: "science-dingenieur", label: "Science d'ingénieur", cls: "mat-science-dingenieur" },
+      { id: "communication", label: "Communication", cls: "mat-communication" }
+    ];
+
+    const USER_KEY = "sawal_user_v1";
+    const QUESTIONS_KEY = "sawal_questions_v1";
+    const NEW_SUBJECTS_KEY = "sawal_new_subjects_v1";
+
+    let currentUser = null;
+    try { currentUser = JSON.parse(readStore(USER_KEY) || "null"); } catch (_) { currentUser = null; }
+    if (currentUser && !currentUser.id) {
+      currentUser.id = "usr_" + Date.now();
+      writeStore(USER_KEY, JSON.stringify(currentUser));
+    }
+
+    let selectedSubjectId = null;
+    let avatarDataUrl = currentUser?.avatar || "";
+    let questions = [];
+    try { questions = JSON.parse(readStore(QUESTIONS_KEY) || "[]"); } catch (_) { questions = []; }
+
+    let newSubjects = {};
+    try { newSubjects = JSON.parse(readStore(NEW_SUBJECTS_KEY) || "{}"); } catch (_) { newSubjects = {}; }
+
+    const onboardingScreen = document.getElementById("onboardingScreen");
+    const mainShell = document.getElementById("mainShell");
+    const subjectsScreen = document.getElementById("subjectsScreen");
+    const subjectQaScreen = document.getElementById("subjectQaScreen");
+    const screenIndicator = document.getElementById("screenIndicator");
+    const activeSubjectBadge = document.getElementById("activeSubjectBadge");
+
+    const onboardingForm = document.getElementById("onboardingForm");
+    const onboardingError = document.getElementById("onboardingError");
+    const avatarInput = document.getElementById("avatarInput");
+    const avatarPreview = document.getElementById("avatarPreview");
+    const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+    const subjectsGrid = document.getElementById("subjectsGrid");
+    const questionForm = document.getElementById("questionForm");
+    const questionsList = document.getElementById("questionsList");
+
+    function getInitials(name) {
+      return (name || "SW").trim().split(/\s+/).slice(0, 2).map(w => (w[0] || "").toUpperCase()).join("") || "SW";
+    }
+
+    function renderAvatarBox(el, name, imgSrc) {
+      if (imgSrc) {
+        el.innerHTML = `<img src="${imgSrc}" alt="${name}" />`;
+      } else {
+        el.textContent = getInitials(name);
+      }
+    }
+
+    function saveQuestions() {
+      writeStore(QUESTIONS_KEY, JSON.stringify(questions));
+    }
+
+    function saveNewSubjects() {
+      writeStore(NEW_SUBJECTS_KEY, JSON.stringify(newSubjects));
+    }
+
+    function isOwner(authorId) {
+      return Boolean(currentUser?.id && authorId && authorId === currentUser.id);
+    }
+
+    function goToOnboarding() {
+      mainShell.classList.add("hidden");
+      onboardingScreen.classList.remove("hidden");
+      document.getElementById("userName").value = currentUser?.name || "";
+      document.getElementById("userEmail").value = currentUser?.email || "";
+      avatarDataUrl = currentUser?.avatar || "";
+      renderAvatarBox(avatarPreview, currentUser?.name || "SW", avatarDataUrl);
+    }
+
+    function goToSubjectsScreen() {
+      selectedSubjectId = null;
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      subjectQaScreen.classList.add("hidden");
+      subjectsScreen.classList.remove("hidden");
+      screenIndicator.textContent = "Matières";
+      document.getElementById("topUserName").textContent = currentUser.name;
+      renderAvatarBox(document.getElementById("topAvatar"), currentUser.name, currentUser.avatar);
+      renderSubjectsGrid();
+    }
+
+    function goToSubjectQaScreen(subjectId) {
+      const subj = SUBJECTS.find(s => s.id === subjectId);
+      if (!subj) return;
+      selectedSubjectId = subj.id;
+      if (newSubjects[subj.id]) {
+        delete newSubjects[subj.id];
+        saveNewSubjects();
+      }
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      subjectsScreen.classList.add("hidden");
+      subjectQaScreen.classList.remove("hidden");
+      screenIndicator.textContent = subj.label;
+      activeSubjectBadge.className = `active-subject-badge ${subj.cls}`;
+      activeSubjectBadge.textContent = subj.label;
+      renderQuestionsForSelectedSubject();
+    }
+
+    function renderSubjectsGrid() {
+      subjectsGrid.innerHTML = "";
+      SUBJECTS.forEach(subj => {
+        const count = questions.filter(q => q.subject === subj.id).length;
+        const hasNew = Boolean(newSubjects[subj.id]);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `subject-tile ${subj.cls}`;
+        tile.innerHTML = `
+          <div class="tile-top">
+            <div class="subject-tile-title">${subj.label}</div>
+            ${hasNew ? `<span class="nouveau-badge">Nouveau</span>` : ""}
+          </div>
+          <div class="subject-tile-sub">${count} question${count > 1 ? "s" : ""} →</div>
+        `;
+        tile.addEventListener("click", () => goToSubjectQaScreen(subj.id));
+        subjectsGrid.appendChild(tile);
+      });
+    }
+
+    avatarInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        avatarDataUrl = String(reader.result || "");
+        renderAvatarBox(avatarPreview, document.getElementById("userName").value || "SW", avatarDataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearAvatarBtn.addEventListener("click", () => {
+      avatarDataUrl = "";
+      avatarInput.value = "";
+      renderAvatarBox(avatarPreview, document.getElementById("userName").value || "SW", "");
+    });
+
+    function handleContinue(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById("userName").value.trim();
+      const email = document.getElementById("userEmail").value.trim();
+      if (!name || !email) {
+        onboardingError.textContent = "Merci de remplir le nom et l'adresse e-mail.";
+        onboardingError.classList.remove("hidden");
+        return;
+      }
+      onboardingError.classList.add("hidden");
+      currentUser = {
+        id: currentUser?.id || ("usr_" + Date.now()),
+        name,
+        email,
+        avatar: avatarDataUrl
+      };
+      writeStore(USER_KEY, JSON.stringify(currentUser));
+      goToSubjectsScreen();
+    }
+
+    onboardingForm.addEventListener("submit", handleContinue);
+    document.getElementById("continueBtn").addEventListener("click", handleContinue);
+    document.getElementById("switchAccountBtn").addEventListener("click", goToOnboarding);
+    document.getElementById("backToSubjectsBtn").addEventListener("click", goToSubjectsScreen);
+
+    function renderQuestionsForSelectedSubject() {
+      const subj = SUBJECTS.find(s => s.id === selectedSubjectId);
+      const filtered = questions.filter(q => q.subject === selectedSubjectId);
+
+      if (!filtered.length) {
+        questionsList.innerHTML = `<div class="card-box"><p style="color:var(--text-muted);">Aucune question pour ${subj?.label || "cette matière"} pour le moment.</p></div>`;
+        return;
+      }
+
+      questionsList.innerHTML = "";
+      filtered.forEach(q => {
+        const sortedReplies = [...(q.replies || [])].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        const canDeleteQuestion = isOwner(q.authorId);
+
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="active-subject-badge ${subj.cls}" style="padding:4px 12px;font-size:0.78rem;">${subj.label}</span>
+            <div class="q-header-right">
+              <span class="q-author">Par ${q.author || "Membre"}</span>
+              ${canDeleteQuestion ? `<button type="button" class="btn btn-danger-soft btn-sm delete-q-btn">Supprimer</button>` : ""}
+            </div>
+          </div>
+          <h3 class="q-title">${q.title}</h3>
+          <p class="q-body">${q.body}</p>
+          <div class="replies-box">
+            ${sortedReplies.length ? sortedReplies.map((r, idx) => `
+              <div class="reply-item">
+                <div>
+                  <div class="reply-meta">${r.author || "Membre"}</div>
+                  <div class="reply-text">${r.text}</div>
+                </div>
+                <div class="reply-actions">
+                  <button type="button" class="like-btn" data-ridx="${idx}">👍 ${r.likes || 0}</button>
+                  ${isOwner(r.authorId) ? `<button type="button" class="btn btn-danger-soft btn-sm delete-r-btn" data-ridx="${idx}">Supprimer</button>` : ""}
+                </div>
+              </div>
+            `).join("") : `<div style="font-size:0.84rem;color:var(--text-muted);">Aucune réponse pour l'instant.</div>`}
+          </div>
+          <form class="reply-form">
+            <input type="text" placeholder="Écrire une réponse..." required />
+            <button type="submit" class="btn btn-reply-green btn-sm">Répondre</button>
+          </form>
+        `;
+
+        const delQBtn = card.querySelector(".delete-q-btn");
+        if (delQBtn) {
+          delQBtn.addEventListener("click", () => {
+            if (!isOwner(q.authorId)) return;
+            questions = questions.filter(item => item.id !== q.id);
+            saveQuestions();
+            renderQuestionsForSelectedSubject();
+          });
+        }
+
+        card.querySelector(".reply-form").addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const input = ev.target.querySelector("input");
+          const text = input.value.trim();
+          if (!text) return;
+          q.replies = [...(q.replies || []), {
+            authorId: currentUser?.id || null,
+            author: currentUser?.name || "Membre",
+            text,
+            likes: 0
+          }];
+          saveQuestions();
+          renderQuestionsForSelectedSubject();
+        });
+
+        card.querySelectorAll(".like-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const rIdx = Number(btn.dataset.ridx);
+            const ordered = [...(q.replies || [])].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+            if (!ordered[rIdx]) return;
+            ordered[rIdx].likes = (ordered[rIdx].likes || 0) + 1;
+            q.replies = ordered;
+            saveQuestions();
+            renderQuestionsForSelectedSubject();
+          });
+        });
+
+        card.querySelectorAll(".delete-r-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const rIdx = Number(btn.dataset.ridx);
+            const ordered = [...(q.replies || [])].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+            if (!ordered[rIdx] || !isOwner(ordered[rIdx].authorId)) return;
+            ordered.splice(rIdx, 1);
+            q.replies = ordered;
+            saveQuestions();
+            renderQuestionsForSelectedSubject();
+          });
+        });
+
+        questionsList.appendChild(card);
+      });
+    }
+
+    questionForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedSubjectId) return;
+      const title = document.getElementById("qTitle").value.trim();
+      const body = document.getElementById("qBody").value.trim();
+      if (!title || !body) return;
+
+      questions = [{
+        id: "q_" + Date.now(),
+        subject: selectedSubjectId,
+        title,
+        body,
+        authorId: currentUser?.id || null,
+        author: currentUser?.name || "Membre",
+        createdAt: Date.now(),
+        replies: []
+      }, ...questions];
+
+      newSubjects[selectedSubjectId] = true;
+      saveNewSubjects();
+      saveQuestions();
+      questionForm.reset();
+      renderQuestionsForSelectedSubject();
+    });
+
+    if (currentUser && currentUser.name && currentUser.email) {
+      goToSubjectsScreen();
+    } else {
+      goToOnboarding();
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    try {
+      const app = initializeApp({ projectId: "sawal-e198f" });
+      const db = getFirestore(app);
+      const qRef = query(collection(db, "questions"), orderBy("createdAt", "desc"));
+      onSnapshot(qRef, () => {}, () => {});
+    } catch (_) {}
+  </script>
+</body>
+</html>
