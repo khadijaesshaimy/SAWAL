@@ -28,9 +28,6 @@
       --best-bg: #ecfdf5;
       --best-text: #065f46;
       --best-border: #a7f3d0;
-      --pending-bg: #fffbeb;
-      --pending-text: #92400e;
-      --pending-border: #fde68a;
       --author-q-color: #6d28d9;
       --author-r-color: #1d4ed8;
       --radius-lg: 18px;
@@ -390,28 +387,6 @@
       border: 1.5px solid transparent;
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .status-resolved {
-      background: var(--best-bg);
-      color: var(--best-text);
-      border-color: var(--best-border);
-    }
-
-    .status-pending {
-      background: var(--pending-bg);
-      color: var(--pending-text);
-      border-color: var(--pending-border);
-    }
-
     .card-box, .question-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -705,7 +680,6 @@
         <div class="sort-pills">
           <button type="button" class="sort-pill active" data-sort="recent">Plus récents</button>
           <button type="button" class="sort-pill" data-sort="unanswered">Sans réponse</button>
-          <button type="button" class="sort-pill" data-sort="resolved">Résolus</button>
         </div>
       </div>
 
@@ -814,8 +788,17 @@
       writeStore(NEW_SUBJECTS_KEY, JSON.stringify(newSubjects));
     }
 
-    function isOwner(authorId) {
-      return Boolean(currentUser?.id && authorId && authorId === currentUser.id);
+    function normalizeName(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function isOwner(authorId, authorName = "") {
+      if (!currentUser) return false;
+      if (authorId && currentUser.id && authorId === currentUser.id) return true;
+      if (!authorId && authorName && currentUser.name) {
+        return normalizeName(authorName) === normalizeName(currentUser.name);
+      }
+      return false;
     }
 
     function ensureReplyIds(q) {
@@ -962,12 +945,12 @@
     }
 
     function renderProfileScreen() {
-      const myQuestions = questions.filter(q => isOwner(q.authorId));
+      const myQuestions = questions.filter(q => isOwner(q.authorId, q.author));
       let myReplies = 0;
       let myBest = 0;
       questions.forEach(q => {
         (q.replies || []).forEach(r => {
-          if (isOwner(r.authorId)) {
+          if (isOwner(r.authorId, r.author)) {
             myReplies += 1;
             if (q.bestReplyId === r.id) myBest += 1;
           }
@@ -983,8 +966,7 @@
     function buildQuestionCardElement(q, options = {}) {
       const subj = SUBJECTS.find(s => s.id === q.subject) || SUBJECTS[0];
       const orderedReplies = getOrderedReplies(q);
-      const canDeleteQuestion = isOwner(q.authorId);
-      const isResolved = Boolean(q.bestReplyId);
+      const canDeleteQuestion = isOwner(q.authorId, q.author);
 
       const card = document.createElement("article");
       card.className = "question-card";
@@ -992,7 +974,6 @@
         <div class="q-header">
           <div class="q-header-left">
             <span class="active-subject-badge ${subj.cls}" style="padding:4px 12px;font-size:0.78rem;">${escapeHtml(subj.label)}</span>
-            <span class="status-pill ${isResolved ? "status-resolved" : "status-pending"}">${isResolved ? "Résolu" : "En attente"}</span>
           </div>
           <div class="q-header-right">
             <span class="q-author">Par ${escapeHtml(q.author || "Membre")}</span>
@@ -1020,7 +1001,7 @@
                 <div class="reply-actions">
                   <button type="button" class="like-btn" data-rid="${escapeHtml(r.id)}">👍 ${r.likes || 0}</button>
                   ${canDeleteQuestion ? `<button type="button" class="best-btn ${isBest ? "active" : ""}" data-rid="${escapeHtml(r.id)}">${isBest ? "✓ Meilleure" : "Meilleure réponse"}</button>` : ""}
-                  ${isOwner(r.authorId) ? `<button type="button" class="btn btn-danger-soft btn-sm delete-r-btn" data-rid="${escapeHtml(r.id)}">Supprimer</button>` : ""}
+                  ${isOwner(r.authorId, r.author) ? `<button type="button" class="btn btn-danger-soft btn-sm delete-r-btn" data-rid="${escapeHtml(r.id)}">Supprimer</button>` : ""}
                 </div>
               </div>
             `;
@@ -1049,7 +1030,7 @@
       const delQBtn = card.querySelector(".delete-q-btn");
       if (delQBtn) {
         delQBtn.addEventListener("click", async () => {
-          if (!isOwner(q.authorId)) return;
+          if (!isOwner(q.authorId, q.author)) return;
           questions = questions.filter(item => item.id !== q.id);
           saveQuestionsLocal();
           if (firestoreSync?.deleteQuestion) await firestoreSync.deleteQuestion(q.id);
@@ -1102,7 +1083,7 @@
         btn.addEventListener("click", async () => {
           const replies = ensureReplyIds(q);
           const target = replies.find(item => item.id === btn.dataset.rid);
-          if (!target || !isOwner(target.authorId)) return;
+          if (!target || !isOwner(target.authorId, target.author)) return;
           if (q.bestReplyId === target.id) q.bestReplyId = null;
           q.replies = replies.filter(item => item.id !== target.id);
           saveQuestionsLocal();
@@ -1132,8 +1113,6 @@
 
       if (sortMode === "unanswered") {
         list = list.filter(q => !(q.replies && q.replies.length));
-      } else if (sortMode === "resolved") {
-        list = list.filter(q => Boolean(q.bestReplyId));
       }
 
       if (searchQuery) {
