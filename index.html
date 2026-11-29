@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAWAL - Espace questions &amp; réponses</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f9;
+      --bg-card: #ffffff;
+      --bg-soft: #eef3f7;
+      --text-main: #1f2d3d;
+      --text-muted: #5a6b7c;
+      --accent: #3b6e8c;
+      --accent-hover: #2f5972;
+      --accent-soft: #e3eff6;
+      --border: #dce4ec;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(31, 45, 61, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filters input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .filters select {
+      width: auto;
+      min-width: 160px;
+    }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .q-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .q-details {
+      color: var(--text-main);
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .replies {
+      background: var(--bg-page);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .reply-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .reply-item:last-child {
+      border-bottom: none;
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .reply-form input {
+      flex: 1;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>SAWAL</h1>
+        <p>Espace questions &amp; réponses partagé</p>
+      </div>
+      <div class="user-bar" id="userBar"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="profileCard">
+      <h2>Profil étudiant / participant</h2>
+      <form id="profileForm" class="grid-2">
+        <div>
+          <label for="fullNameInput">Nom complet *</label>
+          <input id="fullNameInput" type="text" placeholder="Ex: Khadija Esshaimy" required />
+        </div>
+        <div>
+          <label for="gmailInput">Adresse Gmail (optionnel)</label>
+          <input id="gmailInput" type="email" placeholder="exemple@gmail.com" />
+        </div>
+        <div>
+          <label for="photoUrlInput">Lien photo de profil (optionnel)</label>
+          <input id="photoUrlInput" type="url" placeholder="https://..." />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button type="submit">Enregistrer le profil</button>
+          <button type="button" class="secondary" id="clearProfileBtn">Effacer</button>
+        </div>
+      </form>
+      <div id="photoPreviewWrap" style="margin-top:10px; display:flex; align-items:center; gap:10px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>Poser une nouvelle question</h2>
+      <form id="questionForm">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="questionTitle">Titre de la question *</label>
+            <input id="questionTitle" type="text" placeholder="Ex: Comment réviser l'algorithme efficacement ?" required />
+          </div>
+          <div>
+            <label for="questionMatiere">Matière / Catégorie</label>
+            <select id="questionMatiere">
+              <option value="Général">Général</option>
+              <option value="Algorithme & Python">Algorithme &amp; Python</option>
+              <option value="Mathématiques">Mathématiques</option>
+              <option value="Architecture & Réseaux">Architecture &amp; Réseaux</option>
+              <option value="Cybersécurité">Cybersécurité</option>
+              <option value="Soft Skills">Soft Skills</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="questionDetails">Détails de la question *</label>
+          <textarea id="questionDetails" placeholder="Explique ton besoin clairement pour recevoir des réponses utiles..." required></textarea>
+        </div>
+        <button type="submit">Publier la question</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Questions publiées en direct</h2>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Rechercher une question ou un mot-clé..." />
+        <select id="filterMatiere">
+          <option value="ALL">Toutes les matières</option>
+          <option value="Général">Général</option>
+          <option value="Algorithme & Python">Algorithme &amp; Python</option>
+          <option value="Mathématiques">Mathématiques</option>
+          <option value="Architecture & Réseaux">Architecture &amp; Réseaux</option>
+          <option value="Cybersécurité">Cybersécurité</option>
+          <option value="Soft Skills">Soft Skills</option>
+        </select>
+      </div>
+      <div id="questionsList">Chargement des questions...</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBR1sTV8OgcJMlovE5eHlwLgcykILIyI-U",
+      authDomain: "sawal-e198f.firebaseapp.com",
+      projectId: "sawal-e198f",
+      storageBucket: "sawal-e198f.firebasestorage.app",
+      messagingSenderId: "162277633088",
+      appId: "1:162277633088:web:8ed056a6ec9ce02485c3a5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PROFILE_KEY = "sawal_profile_v1";
+    let currentUser = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    let questions = [];
+    let draftPhotoData = currentUser?.photo || "";
+
+    const userBar = document.getElementById("userBar");
+    const profileForm = document.getElementById("profileForm");
+    const fullNameInput = document.getElementById("fullNameInput");
+    const gmailInput = document.getElementById("gmailInput");
+    const photoUrlInput = document.getElementById("photoUrlInput");
+    const clearProfileBtn = document.getElementById("clearProfileBtn");
+    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+
+    const questionForm = document.getElementById("questionForm");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionMatiere = document.getElementById("questionMatiere");
+    const questionDetails = document.getElementById("questionDetails");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const searchInput = document.getElementById("searchInput");
+    const filterMatiere = document.getElementById("filterMatiere");
+    const questionsList = document.getElementById("questionsList");
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function getInitials(name = "?") {
+      return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || "")
+        .join("") || "?";
+    }
+
+    function updatePhotoPreview(name, photoUrl) {
+      const cleanUrl = (photoUrl || "").trim();
+      if (cleanUrl) {
+        photoPreviewWrap.innerHTML = `
+          <img src="${escapeHtml(cleanUrl)}" alt="Aperçu" class="avatar" onerror="this.style.display='none'" />
+          <span style="font-size:0.85rem; color:var(--text-muted);">Aperçu de la photo</span>
+        `;
+      } else {
+        photoPreviewWrap.innerHTML = `
+          <span class="avatar">${escapeHtml(getInitials(name))}</span>
+          <span style="font-size:0.85rem; color:var(--text-muted);">Aucune photo : initiales affichées</span>
+        `;
+      }
+    }
+
+    function renderHeader() {
+      if (!currentUser || !currentUser.name) {
+        userBar.innerHTML = `<span style="font-size:0.88rem; color:var(--text-muted);">Aucun profil enregistré</span>`;
+        return;
+      }
+      const photoHtml = currentUser.photo
+        ? `<img src="${escapeHtml(currentUser.photo)}" alt="${escapeHtml(currentUser.name)}" class="avatar" onerror="this.style.display='none'" />`
+        : `<span class="avatar">${escapeHtml(getInitials(currentUser.name))}</span>`;
+
+      userBar.innerHTML = `
+        ${photoHtml}
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(currentUser.name)}</div>
+          ${currentUser.gmail ? `<div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(currentUser.gmail)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    if (currentUser) {
+      fullNameInput.value = currentUser.name || "";
+      gmailInput.value = currentUser.gmail || "";
+      photoUrlInput.value = currentUser.photo || "";
+    }
+
+    profileForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = fullNameInput.value.trim();
+      if (!name) return;
+      currentUser = {
+        name,
+        gmail: gmailInput.value.trim(),
+        photo: photoUrlInput.value.trim()
+      };
+      draftPhotoData = currentUser.photo;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(currentUser));
+      renderHeader();
+      updatePhotoPreview(currentUser.name, currentUser.photo);
+      statusMsg.textContent = "Profil enregistré avec succès.";
+    });
+
+    clearProfileBtn.addEventListener("click", () => {
+      currentUser = null;
+      draftPhotoData = "";
+      localStorage.removeItem(PROFILE_KEY);
+      profileForm.reset();
+      renderHeader();
+      updatePhotoPreview("", "");
+    });
+
+    photoUrlInput.addEventListener("input", () => {
+      draftPhotoData = photoUrlInput.value.trim();
+      updatePhotoPreview(fullNameInput.value, draftPhotoData);
+    });
+
+    fullNameInput.addEventListener("input", () => {
+      updatePhotoPreview(fullNameInput.value, draftPhotoData);
+    });
+
+    questionForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentUser.name) {
+        statusMsg.textContent = "Merci d'enregistrer d'abord ton nom dans le profil ci-dessus.";
+        fullNameInput.focus();
+        return;
+      }
+
+      const title = questionTitle.value.trim();
+      const matiere = questionMatiere.value;
+      const details = questionDetails.value.trim();
+      if (!title || !details) return;
+
+      try {
+        await addDoc(collection(db, "questions"), {
+          title,
+          matiere,
+          details,
+          author: currentUser.name,
+          authorGmail: currentUser.gmail || "",
+          authorPhoto: currentUser.photo || "",
+          replies: [],
+          createdAt: serverTimestamp()
+        });
+        questionForm.reset();
+        statusMsg.textContent = "Question publiée sur Firebase !";
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = "Erreur lors de la publication. Vérifie les règles Firestore.";
+      }
+    });
+
+    window.addReplyToQuestion = async function (questionId, inputId) {
+      if (!currentUser || !currentUser.name) {
+        alert("Merci d'enregistrer ton nom dans le profil avant de répondre.");
+        return;
+      }
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const targetQuestion = questions.find(q => q.id === questionId);
+      if (!targetQuestion) return;
+
+      const updatedReplies = [
+        ...(targetQuestion.replies || []),
+        {
+          author: currentUser.name,
+          text,
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      try {
+        await updateDoc(doc(db, "questions", questionId), {
+          replies: updatedReplies
+        });
+        inputEl.value = "";
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors de l'envoi de la réponse.");
+      }
+    };
+
+    function renderQuestions() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const selectedMatiere = filterMatiere.value;
+
+      const filtered = questions.filter(q => {
+        const matchesMatiere = selectedMatiere === "ALL" || q.matiere === selectedMatiere;
+        const matchesSearch =
+          !searchTerm ||
+          (q.title || "").toLowerCase().includes(searchTerm) ||
+          (q.details || "").toLowerCase().includes(searchTerm) ||
+          (q.author || "").toLowerCase().includes(searchTerm);
+        return matchesMatiere && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        questionsList.innerHTML = `<p style="color:var(--text-muted);">Aucune question trouvée pour le moment.</p>`;
+        return;
+      }
+
+      questionsList.innerHTML = filtered.map((q) => {
+        const replies = Array.isArray(q.replies) ? q.replies : [];
+        const replyInputId = `reply-input-${q.id}`;
+        const repliesHtml = replies.length
+          ? `<div class="replies">${replies.map(r => `
+              <div class="reply-item">
+                <strong>${escapeHtml(r.author || "Étudiant")} :</strong> ${escapeHtml(r.text || "")}
+              </div>
+            `).join("")}</div>`
+          : "";
+
+        return `
+          <article class="question-item">
+            <div class="q-meta">
+              <span><strong>${escapeHtml(q.author || "Anonyme")}</strong>${q.authorGmail ? ` · ${escapeHtml(q.authorGmail)}` : ""}</span>
+              <span class="badge">${escapeHtml(q.matiere || "Général")}</span>
+            </div>
+            <div class="q-title">${escapeHtml(q.title || "")}</div>
+            <div class="q-details">${escapeHtml(q.details || "")}</div>
+            ${repliesHtml}
+            <div class="reply-form">
+              <input id="${replyInputId}" type="text" placeholder="Écrire une réponse utile..." />
+              <button type="button" onclick="addReplyToQuestion('${q.id}', '${replyInputId}')">Répondre</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderQuestions);
+    filterMatiere.addEventListener("change", renderQuestions);
+
+    const qQuery = query(collection(db, "questions"), orderBy("createdAt", "desc"));
+    onSnapshot(
+      qQuery,
+      (snapshot) => {
+        questions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderQuestions();
+      },
+      (error) => {
+        console.error(error);
+        questionsList.innerHTML = `<p style="color:#b02a37;">Impossible de lire Firestore. Vérifie que Cloud Firestore est activé et que les règles autorisent la lecture/écriture.</p>`;
+      }
+    );
+
+    updatePhotoPreview(fullNameInput.value, draftPhotoData);
+    renderHeader();
+  </script>
+</body>
+</html>
