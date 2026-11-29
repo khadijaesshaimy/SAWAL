@@ -3,20 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAWAL - Espace questions &amp; réponses</title>
+  <title>SAWAL — Espace Questions & Réponses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #f4f7f9;
+      --bg-page: #f5f7fb;
       --bg-card: #ffffff;
-      --bg-soft: #eef3f7;
-      --text-main: #1f2d3d;
-      --text-muted: #5a6b7c;
-      --accent: #3b6e8c;
-      --accent-hover: #2f5972;
-      --accent-soft: #e3eff6;
-      --border: #dce4ec;
-      --radius: 12px;
-      --shadow: 0 4px 14px rgba(31, 45, 61, 0.05);
+      --bg-soft: #eef2f7;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #3b6ea5;
+      --accent-hover: #2c5582;
+      --accent-soft: #e8f0f9;
+      --success: #1f7a5c;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -26,585 +33,414 @@
     }
 
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-page);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
       color: var(--text-main);
       line-height: 1.55;
       min-height: 100vh;
     }
 
-    header {
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---------- PAGE 1 : CRÉER UN COMPTE ---------- */
+    .onboarding-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(160deg, #eef3fa 0%, #f7f9fc 55%, #edf6f2 100%);
+    }
+
+    .onboarding-card {
+      width: 100%;
+      max-width: 470px;
       background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-md);
     }
 
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
+    .brand-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      font-size: 1.35rem;
-      color: var(--accent);
-      letter-spacing: 0.5px;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .user-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      object-fit: cover;
+      gap: 8px;
       background: var(--accent-soft);
       color: var(--accent);
-      display: inline-flex;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .onboarding-card h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .onboarding-card p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 24px;
+    }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-soft);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e40af;
+      display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.9rem;
-      border: 1px solid var(--border);
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
-    main {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 16px 48px;
-      display: grid;
-      gap: 20px;
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
+    .avatar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-      color: var(--text-main);
+    .avatar-actions .optional-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+    .btn-row-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      color: var(--text-main);
-      background: #fff;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    button:hover {
-      background: var(--accent-hover);
-    }
-
-    button.secondary {
-      background: var(--bg-soft);
       color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    button.secondary:hover {
-      background: var(--border);
-    }
-
-    .filters {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .filters input {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .filters select {
-      width: auto;
-      min-width: 160px;
-    }
-
-    .question-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: #fff;
-    }
-
-    .q-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.78rem;
-    }
-
-    .q-title {
-      font-size: 1.05rem;
-      font-weight: 700;
       margin-bottom: 6px;
     }
 
-    .q-details {
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
       color: var(--text-main);
-      margin-bottom: 12px;
-      white-space: pre-line;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .replies {
-      background: var(--bg-page);
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 110, 165, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
     }
 
-    .reply-item {
-      padding: 6px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.9rem;
+    .btn-full {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      margin-top: 6px;
     }
 
-    .reply-item:last-child {
-      border-bottom: none;
-    }
-
-    .reply-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .reply-form input {
-      flex: 1;
-    }
-
-    .status-msg {
+    .error-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
       font-size: 0.85rem;
-      color: var(--accent);
-      margin-top: 8px;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>SAWAL</h1>
-        <p>Espace questions &amp; réponses partagé</p>
-      </div>
-      <div class="user-bar" id="userBar"></div>
-    </div>
-  </header>
-
-  <main>
-    <section class="card" id="profileCard">
-      <h2>Profil étudiant / participant</h2>
-      <form id="profileForm" class="grid-2">
-        <div>
-          <label for="fullNameInput">Nom complet *</label>
-          <input id="fullNameInput" type="text" placeholder="Ex: Khadija Esshaimy" required />
-        </div>
-        <div>
-          <label for="gmailInput">Adresse Gmail (optionnel)</label>
-          <input id="gmailInput" type="email" placeholder="exemple@gmail.com" />
-        </div>
-        <div>
-          <label for="photoUrlInput">Lien photo de profil (optionnel)</label>
-          <input id="photoUrlInput" type="url" placeholder="https://..." />
-        </div>
-        <div style="display:flex; align-items:flex-end; gap:8px;">
-          <button type="submit">Enregistrer le profil</button>
-          <button type="button" class="secondary" id="clearProfileBtn">Effacer</button>
-        </div>
-      </form>
-      <div id="photoPreviewWrap" style="margin-top:10px; display:flex; align-items:center; gap:10px;"></div>
-    </section>
-
-    <section class="card">
-      <h2>Poser une nouvelle question</h2>
-      <form id="questionForm">
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div>
-            <label for="questionTitle">Titre de la question *</label>
-            <input id="questionTitle" type="text" placeholder="Ex: Comment réviser l'algorithme efficacement ?" required />
-          </div>
-          <div>
-            <label for="questionMatiere">Matière / Catégorie</label>
-            <select id="questionMatiere">
-              <option value="Général">Général</option>
-              <option value="Algorithme & Python">Algorithme &amp; Python</option>
-              <option value="Mathématiques">Mathématiques</option>
-              <option value="Architecture & Réseaux">Architecture &amp; Réseaux</option>
-              <option value="Cybersécurité">Cybersécurité</option>
-              <option value="Soft Skills">Soft Skills</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="questionDetails">Détails de la question *</label>
-          <textarea id="questionDetails" placeholder="Explique ton besoin clairement pour recevoir des réponses utiles..." required></textarea>
-        </div>
-        <button type="submit">Publier la question</button>
-        <div class="status-msg" id="statusMsg"></div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>Questions publiées en direct</h2>
-      <div class="filters">
-        <input id="searchInput" type="search" placeholder="Rechercher une question ou un mot-clé..." />
-        <select id="filterMatiere">
-          <option value="ALL">Toutes les matières</option>
-          <option value="Général">Général</option>
-          <option value="Algorithme & Python">Algorithme &amp; Python</option>
-          <option value="Mathématiques">Mathématiques</option>
-          <option value="Architecture & Réseaux">Architecture &amp; Réseaux</option>
-          <option value="Cybersécurité">Cybersécurité</option>
-          <option value="Soft Skills">Soft Skills</option>
-        </select>
-      </div>
-      <div id="questionsList">Chargement des questions...</div>
-    </section>
-  </main>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      updateDoc,
-      doc,
-      onSnapshot,
-      query,
-      orderBy,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBR1sTV8OgcJMlovE5eHlwLgcykILIyI-U",
-      authDomain: "sawal-e198f.firebaseapp.com",
-      projectId: "sawal-e198f",
-      storageBucket: "sawal-e198f.firebasestorage.app",
-      messagingSenderId: "162277633088",
-      appId: "1:162277633088:web:8ed056a6ec9ce02485c3a5"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    const PROFILE_KEY = "sawal_profile_v1";
-    let currentUser = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-    let questions = [];
-    let draftPhotoData = currentUser?.photo || "";
-
-    const userBar = document.getElementById("userBar");
-    const profileForm = document.getElementById("profileForm");
-    const fullNameInput = document.getElementById("fullNameInput");
-    const gmailInput = document.getElementById("gmailInput");
-    const photoUrlInput = document.getElementById("photoUrlInput");
-    const clearProfileBtn = document.getElementById("clearProfileBtn");
-    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
-
-    const questionForm = document.getElementById("questionForm");
-    const questionTitle = document.getElementById("questionTitle");
-    const questionMatiere = document.getElementById("questionMatiere");
-    const questionDetails = document.getElementById("questionDetails");
-    const statusMsg = document.getElementById("statusMsg");
-
-    const searchInput = document.getElementById("searchInput");
-    const filterMatiere = document.getElementById("filterMatiere");
-    const questionsList = document.getElementById("questionsList");
-
-    function escapeHtml(str = "") {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+      margin-bottom: 14px;
     }
 
-    function getInitials(name = "?") {
-      return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0]?.toUpperCase() || "")
-        .join("") || "?";
+    /* ---------- PAGE 2 : ESPACE PRINCIPAL ---------- */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
     }
 
-    function updatePhotoPreview(name, photoUrl) {
-      const cleanUrl = (photoUrl || "").trim();
-      if (cleanUrl) {
-        photoPreviewWrap.innerHTML = `
-          <img src="${escapeHtml(cleanUrl)}" alt="Aperçu" class="avatar" onerror="this.style.display='none'" />
-          <span style="font-size:0.85rem; color:var(--text-muted);">Aperçu de la photo</span>
-        `;
-      } else {
-        photoPreviewWrap.innerHTML = `
-          <span class="avatar">${escapeHtml(getInitials(name))}</span>
-          <span style="font-size:0.85rem; color:var(--text-muted);">Aucune photo : initiales affichées</span>
-        `;
-      }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    function renderHeader() {
-      if (!currentUser || !currentUser.name) {
-        userBar.innerHTML = `<span style="font-size:0.88rem; color:var(--text-muted);">Aucun profil enregistré</span>`;
-        return;
-      }
-      const photoHtml = currentUser.photo
-        ? `<img src="${escapeHtml(currentUser.photo)}" alt="${escapeHtml(currentUser.name)}" class="avatar" onerror="this.style.display='none'" />`
-        : `<span class="avatar">${escapeHtml(getInitials(currentUser.name))}</span>`;
-
-      userBar.innerHTML = `
-        ${photoHtml}
-        <div>
-          <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(currentUser.name)}</div>
-          ${currentUser.gmail ? `<div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(currentUser.gmail)}</div>` : ""}
-        </div>
-      `;
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    if (currentUser) {
-      fullNameInput.value = currentUser.name || "";
-      gmailInput.value = currentUser.gmail || "";
-      photoUrlInput.value = currentUser.photo || "";
+    .topbar-brand strong {
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
     }
 
-    profileForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = fullNameInput.value.trim();
-      if (!name) return;
-      currentUser = {
-        name,
-        gmail: gmailInput.value.trim(),
-        photo: photoUrlInput.value.trim()
-      };
-      draftPhotoData = currentUser.photo;
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(currentUser));
-      renderHeader();
-      updatePhotoPreview(currentUser.name, currentUser.photo);
-      statusMsg.textContent = "Profil enregistré avec succès.";
-    });
-
-    clearProfileBtn.addEventListener("click", () => {
-      currentUser = null;
-      draftPhotoData = "";
-      localStorage.removeItem(PROFILE_KEY);
-      profileForm.reset();
-      renderHeader();
-      updatePhotoPreview("", "");
-    });
-
-    photoUrlInput.addEventListener("input", () => {
-      draftPhotoData = photoUrlInput.value.trim();
-      updatePhotoPreview(fullNameInput.value, draftPhotoData);
-    });
-
-    fullNameInput.addEventListener("input", () => {
-      updatePhotoPreview(fullNameInput.value, draftPhotoData);
-    });
-
-    questionForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser || !currentUser.name) {
-        statusMsg.textContent = "Merci d'enregistrer d'abord ton nom dans le profil ci-dessus.";
-        fullNameInput.focus();
-        return;
-      }
-
-      const title = questionTitle.value.trim();
-      const matiere = questionMatiere.value;
-      const details = questionDetails.value.trim();
-      if (!title || !details) return;
-
-      try {
-        await addDoc(collection(db, "questions"), {
-          title,
-          matiere,
-          details,
-          author: currentUser.name,
-          authorGmail: currentUser.gmail || "",
-          authorPhoto: currentUser.photo || "",
-          replies: [],
-          createdAt: serverTimestamp()
-        });
-        questionForm.reset();
-        statusMsg.textContent = "Question publiée sur Firebase !";
-      } catch (err) {
-        console.error(err);
-        statusMsg.textContent = "Erreur lors de la publication. Vérifie les règles Firestore.";
-      }
-    });
-
-    window.addReplyToQuestion = async function (questionId, inputId) {
-      if (!currentUser || !currentUser.name) {
-        alert("Merci d'enregistrer ton nom dans le profil avant de répondre.");
-        return;
-      }
-      const inputEl = document.getElementById(inputId);
-      if (!inputEl) return;
-      const text = inputEl.value.trim();
-      if (!text) return;
-
-      const targetQuestion = questions.find(q => q.id === questionId);
-      if (!targetQuestion) return;
-
-      const updatedReplies = [
-        ...(targetQuestion.replies || []),
-        {
-          author: currentUser.name,
-          text,
-          createdAt: new Date().toISOString()
-        }
-      ];
-
-      try {
-        await updateDoc(doc(db, "questions", questionId), {
-          replies: updatedReplies
-        });
-        inputEl.value = "";
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de l'envoi de la réponse.");
-      }
-    };
-
-    function renderQuestions() {
-      const searchTerm = searchInput.value.trim().toLowerCase();
-      const selectedMatiere = filterMatiere.value;
-
-      const filtered = questions.filter(q => {
-        const matchesMatiere = selectedMatiere === "ALL" || q.matiere === selectedMatiere;
-        const matchesSearch =
-          !searchTerm ||
-          (q.title || "").toLowerCase().includes(searchTerm) ||
-          (q.details || "").toLowerCase().includes(searchTerm) ||
-          (q.author || "").toLowerCase().includes(searchTerm);
-        return matchesMatiere && matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        questionsList.innerHTML = `<p style="color:var(--text-muted);">Aucune question trouvée pour le moment.</p>`;
-        return;
-      }
-
-      questionsList.innerHTML = filtered.map((q) => {
-        const replies = Array.isArray(q.replies) ? q.replies : [];
-        const replyInputId = `reply-input-${q.id}`;
-        const repliesHtml = replies.length
-          ? `<div class="replies">${replies.map(r => `
-              <div class="reply-item">
-                <strong>${escapeHtml(r.author || "Étudiant")} :</strong> ${escapeHtml(r.text || "")}
-              </div>
-            `).join("")}</div>`
-          : "";
-
-        return `
-          <article class="question-item">
-            <div class="q-meta">
-              <span><strong>${escapeHtml(q.author || "Anonyme")}</strong>${q.authorGmail ? ` · ${escapeHtml(q.authorGmail)}` : ""}</span>
-              <span class="badge">${escapeHtml(q.matiere || "Général")}</span>
-            </div>
-            <div class="q-title">${escapeHtml(q.title || "")}</div>
-            <div class="q-details">${escapeHtml(q.details || "")}</div>
-            ${repliesHtml}
-            <div class="reply-form">
-              <input id="${replyInputId}" type="text" placeholder="Écrire une réponse utile..." />
-              <button type="button" onclick="addReplyToQuestion('${q.id}', '${replyInputId}')">Répondre</button>
-            </div>
-          </article>
-        `;
-      }).join("");
+    .topbar-brand span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    searchInput.addEventListener("input", renderQuestions);
-    filterMatiere.addEventListener("change", renderQuestions);
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-soft);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
 
-    const qQuery = query(collection(db, "questions"), orderBy("createdAt", "desc"));
-    onSnapshot(
-      qQuery,
-      (snapshot) => {
-        questions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderQuestions();
-      },
-      (error) => {
-        console.error(error);
-        questionsList.innerHTML = `<p style="color:#b02a37;">Impossible de lire Firestore. Vérifie que Cloud Firestore est activé et que les règles autorisent la lecture/écriture.</p>`;
-      }
-    );
+    .mini-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
-    updatePhotoPreview(fullNameInput.value, draftPhotoData);
-    renderHeader();
-  </script>
-</body>
-</html>
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-chip-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .main-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* Barre des matières colorées et douces */
+    .subjects-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subjects-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .subjects-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .subjects-header p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .subject-pill {
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .subject-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .subject-pill.active {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+    }
+
+    /* Palette douce par matière */
+    .mat-all {
+      background: #eef2f7;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .mat-all.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .mat-mathematique {
+      background: #e8f0fe;
+      color: #1d4ed8;
+      border-color: #c7d9fc;
+    }
+    .mat-mathematique.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .mat-physique {
+      background: #e6f6f1;
+      color: #0f766e;
+      border-color: #bce7da;
+    }
+    .mat-physique.active {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .mat-programmation {
+      background: #f2ecfe;
+      color: #6d28d9;
+      border-color: #dcd0fc;
+    }
+    .mat-programmation.active {
+      background: #6d28d9;
+      color: #ffffff;
+      border-color: #6d28d9;
+    }
+
+    .mat-informatique {
+      background: #e6f4fa;
+      color: #0369a1;
+      border-color: #bae3f5;
+    }
+    .mat-informatique.active {
+      background: #0369a1;
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+
+    .mat-science-dingenieur {
+      background: #fef3e6;
+      color: #b45309;
+      border-color: #fbdcb5;
+    }
+    .mat-science-dingenieur.active {
+      background: #b45309;
+      color: #ffffff;
+      border-color: #b45309;
+    }
+
+    .mat-communication {
+      background:
