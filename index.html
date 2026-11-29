@@ -587,9 +587,16 @@
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .profile-item-body-preview {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-top: 6px;
+      white-space: pre-line;
     }
 
     .profile-item-title { font-weight: 700; font-size: 0.94rem; }
@@ -1133,12 +1140,15 @@
         myQuestionsEl.innerHTML = "";
         myQuestions.forEach(q => {
           const subj = SUBJECTS.find(s => s.id === normalizeSubjectId(q.subject)) || SUBJECTS[0];
+          const qBodyText = q.body || q.details || q.description || "";
           const row = document.createElement("div");
           row.className = "profile-item-card";
           row.innerHTML = `
-            <div>
+            <div style="flex:1; min-width:200px;">
               <div class="profile-item-title">${escapeHtml(q.title || "Question")}</div>
               <div class="profile-item-meta">${escapeHtml(subj.label)} • ${(q.replies || []).length} réponse(s)</div>
+              ${qBodyText ? `<p class="profile-item-body-preview">${escapeHtml(qBodyText)}</p>` : ""}
+              ${renderAttachmentHtml(q.attachment)}
             </div>
             <div class="profile-item-actions">
               <button type="button" class="btn btn-secondary btn-sm open-btn">Ouvrir matière</button>
@@ -1161,7 +1171,7 @@
           const row = document.createElement("div");
           row.className = "profile-item-card";
           row.innerHTML = `
-            <div>
+            <div style="flex:1; min-width:200px;">
               <div class="profile-item-title">Sur : ${escapeHtml(q.title || "Question")}</div>
               <div class="profile-item-meta">${escapeHtml(subj.label)} • ${escapeHtml(r.text || (r.attachment ? r.attachment.name : "Pièce jointe"))}</div>
             </div>
