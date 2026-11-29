@@ -25,9 +25,6 @@
       --reply-green-text: #0f766e;
       --reply-green-border: #bce7da;
       --reply-green-hover: #d3efe6;
-      --best-bg: #ecfdf5;
-      --best-text: #065f46;
-      --best-border: #a7f3d0;
       --author-q-color: #6d28d9;
       --author-r-color: #1d4ed8;
       --radius-lg: 18px;
@@ -467,23 +464,6 @@
       flex-wrap: wrap;
     }
 
-    .reply-item.is-best {
-      background: var(--best-bg);
-      border-color: var(--best-border);
-    }
-
-    .best-tag {
-      display: inline-flex;
-      align-items: center;
-      background: #d1fae5;
-      color: var(--best-text);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-
     .reply-actions {
       display: flex;
       align-items: center;
@@ -511,23 +491,6 @@
       background: var(--accent-soft);
       color: var(--accent);
       border-color: #93c5fd;
-    }
-
-    .best-btn {
-      background: #ffffff;
-      color: var(--best-text);
-      border: 1px solid var(--best-border);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .best-btn.active {
-      background: var(--best-text);
-      color: #ffffff;
-      border-color: var(--best-text);
     }
 
     .reply-form { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -638,10 +601,6 @@
           <div class="stat-card">
             <div id="statReplies" class="stat-num">0</div>
             <div class="stat-label">Réponses données</div>
-          </div>
-          <div class="stat-card">
-            <div id="statBest" class="stat-num">0</div>
-            <div class="stat-label">Meilleures réponses</div>
           </div>
         </div>
         <p id="profileDetails" style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;"></p>
@@ -832,12 +791,7 @@
 
     function getOrderedReplies(q) {
       const replies = ensureReplyIds(q);
-      return [...replies].sort((a, b) => {
-        const aBest = a.id === q.bestReplyId ? 1 : 0;
-        const bBest = b.id === q.bestReplyId ? 1 : 0;
-        if (bBest !== aBest) return bBest - aBest;
-        return getReplyLikesCount(b) - getReplyLikesCount(a);
-      });
+      return [...replies].sort((a, b) => getReplyLikesCount(b) - getReplyLikesCount(a));
     }
 
     function setActiveNavTab(tabName) {
@@ -965,18 +919,13 @@
     function renderProfileScreen() {
       const myQuestions = questions.filter(q => isOwner(q.authorId, q.author));
       let myReplies = 0;
-      let myBest = 0;
       questions.forEach(q => {
         (q.replies || []).forEach(r => {
-          if (isOwner(r.authorId, r.author)) {
-            myReplies += 1;
-            if (q.bestReplyId === r.id) myBest += 1;
-          }
+          if (isOwner(r.authorId, r.author)) myReplies += 1;
         });
       });
       document.getElementById("statQuestions").textContent = String(myQuestions.length);
       document.getElementById("statReplies").textContent = String(myReplies);
-      document.getElementById("statBest").textContent = String(myBest);
       document.getElementById("profileDetails").textContent =
         `Nom : ${currentUser?.name || ""} — E-mail : ${currentUser?.email || ""}`;
     }
@@ -1006,21 +955,16 @@
         ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ""}
         <div class="replies-box">
           ${orderedReplies.length ? orderedReplies.map((r) => {
-            const isBest = q.bestReplyId === r.id;
             const liked = hasUserLikedReply(r);
             const likesCount = getReplyLikesCount(r);
             return `
-              <div class="reply-item ${isBest ? "is-best" : ""}">
+              <div class="reply-item">
                 <div>
-                  <div class="reply-meta">
-                    ${escapeHtml(r.author || "Membre")}
-                    ${isBest ? `<span class="best-tag">Meilleure réponse</span>` : ""}
-                  </div>
+                  <div class="reply-meta">${escapeHtml(r.author || "Membre")}</div>
                   <div class="reply-text">${escapeHtml(r.text)}</div>
                 </div>
                 <div class="reply-actions">
                   <button type="button" class="like-btn ${liked ? "liked" : ""}" data-rid="${escapeHtml(r.id)}">👍 ${likesCount}</button>
-                  ${canDeleteQuestion ? `<button type="button" class="best-btn ${isBest ? "active" : ""}" data-rid="${escapeHtml(r.id)}">${isBest ? "✓ Meilleure" : "Meilleure réponse"}</button>` : ""}
                   ${isOwner(r.authorId, r.author) ? `<button type="button" class="btn btn-danger-soft btn-sm delete-r-btn" data-rid="${escapeHtml(r.id)}">Supprimer</button>` : ""}
                 </div>
               </div>
@@ -1098,27 +1042,15 @@
         });
       });
 
-      card.querySelectorAll(".best-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!canDeleteQuestion) return;
-          const rId = btn.dataset.rid;
-          q.bestReplyId = q.bestReplyId === rId ? null : rId;
-          saveQuestionsLocal();
-          if (firestoreSync?.updateQuestion) await firestoreSync.updateQuestion(q.id, { bestReplyId: q.bestReplyId });
-          refreshCurrentView();
-        });
-      });
-
       card.querySelectorAll(".delete-r-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           const replies = ensureReplyIds(q);
           const target = replies.find(item => item.id === btn.dataset.rid);
           if (!target || !isOwner(target.authorId, target.author)) return;
-          if (q.bestReplyId === target.id) q.bestReplyId = null;
           q.replies = replies.filter(item => item.id !== target.id);
           saveQuestionsLocal();
           if (firestoreSync?.updateQuestion) {
-            await firestoreSync.updateQuestion(q.id, { replies: q.replies, bestReplyId: q.bestReplyId });
+            await firestoreSync.updateQuestion(q.id, { replies: q.replies });
           }
           refreshCurrentView();
         });
@@ -1250,7 +1182,6 @@
         authorId: currentUser?.id || null,
         author: currentUser?.name || "Membre",
         createdAt: Date.now(),
-        bestReplyId: null,
         replies: []
       };
 
