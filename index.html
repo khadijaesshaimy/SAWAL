@@ -422,9 +422,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .toolbar-row .search-wrap { flex: 1; min-width: 220px; }
@@ -432,25 +432,34 @@
     .sort-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .sort-pill {
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
+      font-family: inherit;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      padding: 9px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .sort-pill:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
     }
 
     .sort-pill.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #bfd4ec;
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
     }
 
     .questions-list { display: flex; flex-direction: column; gap: 16px; }
