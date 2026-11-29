@@ -557,3 +557,749 @@
       <div class="brand-badge">SAWAL</div>
       <h1>Créer un compte</h1>
       <p class="subtitle">Rejoins l'espace d'entraide et de questions-réponses.</p>
+
+      <div id="onboardingError" class="error-msg hidden"></div>
+
+      <div class="avatar-picker">
+        <div id="avatarPreview" class="avatar-preview">SW</div>
+        <div class="avatar-actions">
+          <div class="btn-row-inline">
+            <label for="avatarInput" class="btn btn-secondary btn-sm" style="margin:0;">Choisir une photo</label>
+            <button type="button" id="clearAvatarBtn" class="btn btn-secondary btn-sm">Effacer</button>
+          </div>
+          <span class="optional-note">Photo optionnelle (JPG/PNG)</span>
+          <input type="file" id="avatarInput" accept="image/*" class="hidden" />
+        </div>
+      </div>
+
+      <form id="onboardingForm">
+        <div class="form-group">
+          <label for="userName">Nom complet *</label>
+          <input type="text" id="userName" placeholder="Ex : Khadija Esshaimy" required />
+        </div>
+        <div class="form-group">
+          <label for="userEmail">Adresse e-mail *</label>
+          <input type="email" id="userEmail" placeholder="nom@exemple.com" required />
+        </div>
+        <button type="submit" id="continueBtn" class="btn btn-primary btn-full">Continuer</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="mainShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <strong>SAWAL</strong>
+          <span id="screenIndicator">Matières</span>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Navigation principale">
+          <button type="button" class="nav-tab active" data-tab="subjects">Matières</button>
+          <button type="button" class="nav-tab" data-tab="recent">Questions récentes</button>
+          <button type="button" class="nav-tab" data-tab="profile">Mon profil</button>
+        </nav>
+
+        <div class="user-chip">
+          <div id="topAvatar" class="mini-avatar">SW</div>
+          <span id="topUserName" class="user-chip-name">Utilisateur</span>
+          <button type="button" id="switchAccountBtn" class="btn btn-secondary btn-sm">Modifier</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="subjectsScreen" class="page-container">
+      <div class="subjects-heading">
+        <h1>Choisis une matière</h1>
+        <p>Clique sur une matière pour ouvrir uniquement ses questions et réponses.</p>
+      </div>
+      <div id="subjectsGrid" class="subjects-grid"></div>
+    </section>
+
+    <section id="recentScreen" class="page-container hidden">
+      <div class="subjects-heading">
+        <h1>Questions récentes</h1>
+        <p>Les dernières questions publiées sur toutes les matières.</p>
+      </div>
+      <div id="recentQuestionsList" class="questions-list"></div>
+    </section>
+
+    <section id="profileScreen" class="page-container hidden">
+      <div class="subjects-heading">
+        <h1>Mon profil</h1>
+        <p>Tes informations et ta participation dans SAWAL.</p>
+      </div>
+      <div class="card-box">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statQuestions" class="stat-num">0</div>
+            <div class="stat-label">Questions publiées</div>
+          </div>
+          <div class="stat-card">
+            <div id="statReplies" class="stat-num">0</div>
+            <div class="stat-label">Réponses données</div>
+          </div>
+          <div class="stat-card">
+            <div id="statBest" class="stat-num">0</div>
+            <div class="stat-label">Meilleures réponses</div>
+          </div>
+        </div>
+        <p id="profileDetails" style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;"></p>
+        <button type="button" id="openEditAccountBtn" class="btn btn-secondary btn-sm">Modifier mon compte</button>
+      </div>
+    </section>
+
+    <section id="subjectQaScreen" class="page-container hidden">
+      <div class="subject-top-bar">
+        <span id="activeSubjectBadge" class="active-subject-badge">Matière</span>
+        <button type="button" id="backToSubjectsBtn" class="btn btn-secondary btn-sm">← Retour aux matières</button>
+      </div>
+
+      <div class="card-box">
+        <h2 style="font-size:1rem; margin-bottom:12px;">Poser une question dans cette matière</h2>
+        <form id="questionForm">
+          <div class="form-group">
+            <label for="qTitle">Titre de la question</label>
+            <input type="text" id="qTitle" placeholder="Résumé clair de ta question" required />
+          </div>
+          <div class="form-group">
+            <label for="qBody">Détails</label>
+            <textarea id="qBody" placeholder="Explique ton problème ou ce que tu as déjà essayé..." required></textarea>
+          </div>
+          <div class="optional-grid">
+            <div class="form-group">
+              <label for="qLink">Lien utile (optionnel)</label>
+              <input type="url" id="qLink" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="qCode">Extrait de code (optionnel)</label>
+              <input type="text" id="qCode" placeholder="Ex : const x = 5;" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Publier la question</button>
+        </form>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input type="search" id="searchInput" placeholder="Rechercher une question ou un mot-clé dans cette matière..." />
+        </div>
+        <div class="sort-pills">
+          <button type="button" class="sort-pill active" data-sort="recent">Plus récents</button>
+          <button type="button" class="sort-pill" data-sort="unanswered">Sans réponse</button>
+        </div>
+      </div>
+
+      <div id="questionsList" class="questions-list"></div>
+    </section>
+  </div>
+
+  <div id="toastBanner" class="toast-banner hidden"></div>
+
+  <script>
+    const memoryFallback = {};
+    function readStore(key) {
+      try { return localStorage.getItem(key); } catch (_) { return memoryFallback[key] || null; }
+    }
+    function writeStore(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) { memoryFallback[key] = val; }
+    }
+
+    const SUBJECTS = [
+      { id: "mathematique", label: "Mathématique", cls: "mat-mathematique" },
+      { id: "physique", label: "Physique", cls: "mat-physique" },
+      { id: "programmation", label: "Programmation", cls: "mat-programmation" },
+      { id: "informatique", label: "Informatique", cls: "mat-informatique" },
+      { id: "science-dingenieur", label: "Science d'ingénieur", cls: "mat-science-dingenieur" },
+      { id: "communication", label: "Communication", cls: "mat-communication" }
+    ];
+
+    const USER_KEY = "sawal_user_v1";
+    const QUESTIONS_KEY = "sawal_questions_v1";
+    const NEW_SUBJECTS_KEY = "sawal_new_subjects_v1";
+
+    let currentUser = null;
+    try { currentUser = JSON.parse(readStore(USER_KEY) || "null"); } catch (_) { currentUser = null; }
+    if (currentUser && !currentUser.id) {
+      currentUser.id = "usr_" + Date.now();
+      writeStore(USER_KEY, JSON.stringify(currentUser));
+    }
+
+    let selectedSubjectId = null;
+    let searchQuery = "";
+    let sortMode = "recent";
+    let avatarDataUrl = currentUser?.avatar || "";
+    let questions = [];
+    try { questions = JSON.parse(readStore(QUESTIONS_KEY) || "[]"); } catch (_) { questions = []; }
+
+    let newSubjects = {};
+    try { newSubjects = JSON.parse(readStore(NEW_SUBJECTS_KEY) || "{}"); } catch (_) { newSubjects = {}; }
+
+    let firestoreSync = null;
+    window.__setFirestoreSync = (api) => { firestoreSync = api; };
+
+    const onboardingScreen = document.getElementById("onboardingScreen");
+    const mainShell = document.getElementById("mainShell");
+    const subjectsScreen = document.getElementById("subjectsScreen");
+    const recentScreen = document.getElementById("recentScreen");
+    const profileScreen = document.getElementById("profileScreen");
+    const subjectQaScreen = document.getElementById("subjectQaScreen");
+    const screenIndicator = document.getElementById("screenIndicator");
+    const activeSubjectBadge = document.getElementById("activeSubjectBadge");
+    const toastBanner = document.getElementById("toastBanner");
+
+    const onboardingForm = document.getElementById("onboardingForm");
+    const onboardingError = document.getElementById("onboardingError");
+    const avatarInput = document.getElementById("avatarInput");
+    const avatarPreview = document.getElementById("avatarPreview");
+    const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+    const subjectsGrid = document.getElementById("subjectsGrid");
+    const recentQuestionsList = document.getElementById("recentQuestionsList");
+    const questionForm = document.getElementById("questionForm");
+    const searchInput = document.getElementById("searchInput");
+    const questionsList = document.getElementById("questionsList");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.add("hidden"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getInitials(name) {
+      return (name || "SW").trim().split(/\s+/).slice(0, 2).map(w => (w[0] || "").toUpperCase()).join("") || "SW";
+    }
+
+    function renderAvatarBox(el, name, imgSrc) {
+      if (imgSrc) {
+        el.innerHTML = `<img src="${imgSrc}" alt="${escapeHtml(name)}" />`;
+      } else {
+        el.textContent = getInitials(name);
+      }
+    }
+
+    function saveQuestionsLocal() {
+      writeStore(QUESTIONS_KEY, JSON.stringify(questions));
+    }
+
+    function saveNewSubjects() {
+      writeStore(NEW_SUBJECTS_KEY, JSON.stringify(newSubjects));
+    }
+
+    function normalizeName(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function isOwner(authorId, authorName = "") {
+      if (!currentUser) return false;
+      if (authorId && currentUser.id && authorId === currentUser.id) return true;
+      if (!authorId && authorName && currentUser.name) {
+        return normalizeName(authorName) === normalizeName(currentUser.name);
+      }
+      return false;
+    }
+
+    function getReplyLikesCount(r) {
+      if (Array.isArray(r.likedBy)) return r.likedBy.length;
+      return r.likes || 0;
+    }
+
+    function hasUserLikedReply(r) {
+      if (!currentUser?.id) return false;
+      return Array.isArray(r.likedBy) && r.likedBy.includes(currentUser.id);
+    }
+
+    function ensureReplyIds(q) {
+      q.replies = (q.replies || []).map((r, i) => ({
+        id: r.id || ("rep_" + (q.id || "q") + "_" + i + "_" + Math.random().toString(36).slice(2, 6)),
+        authorId: r.authorId || null,
+        author: r.author || "Membre",
+        text: r.text || "",
+        likedBy: Array.isArray(r.likedBy) ? [...r.likedBy] : [],
+        likes: Array.isArray(r.likedBy) ? r.likedBy.length : (r.likes || 0)
+      }));
+      return q.replies;
+    }
+
+    function getOrderedReplies(q) {
+      const replies = ensureReplyIds(q);
+      return [...replies].sort((a, b) => {
+        const aBest = a.id === q.bestReplyId ? 1 : 0;
+        const bBest = b.id === q.bestReplyId ? 1 : 0;
+        if (bBest !== aBest) return bBest - aBest;
+        return getReplyLikesCount(b) - getReplyLikesCount(a);
+      });
+    }
+
+    function setActiveNavTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+    }
+
+    function refreshCurrentView() {
+      if (!currentUser) return;
+      if (!subjectQaScreen.classList.contains("hidden")) {
+        renderQuestionsForSelectedSubject();
+      } else if (!recentScreen.classList.contains("hidden")) {
+        renderRecentQuestions();
+      } else if (!profileScreen.classList.contains("hidden")) {
+        renderProfileScreen();
+      } else if (!subjectsScreen.classList.contains("hidden")) {
+        renderSubjectsGrid();
+      }
+    }
+
+    window.__applyCloudQuestions = (cloudItems) => {
+      questions = cloudItems;
+      saveQuestionsLocal();
+      refreshCurrentView();
+    };
+
+    function goToOnboarding() {
+      mainShell.classList.add("hidden");
+      onboardingScreen.classList.remove("hidden");
+      document.getElementById("userName").value = currentUser?.name || "";
+      document.getElementById("userEmail").value = currentUser?.email || "";
+      avatarDataUrl = currentUser?.avatar || "";
+      renderAvatarBox(avatarPreview, currentUser?.name || "SW", avatarDataUrl);
+    }
+
+    function goToSubjectsScreen() {
+      selectedSubjectId = null;
+      searchQuery = "";
+      searchInput.value = "";
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      recentScreen.classList.add("hidden");
+      profileScreen.classList.add("hidden");
+      subjectQaScreen.classList.add("hidden");
+      subjectsScreen.classList.remove("hidden");
+      setActiveNavTab("subjects");
+      screenIndicator.textContent = "Matières";
+      document.getElementById("topUserName").textContent = currentUser.name;
+      renderAvatarBox(document.getElementById("topAvatar"), currentUser.name, currentUser.avatar);
+      renderSubjectsGrid();
+    }
+
+    function goToRecentScreen() {
+      selectedSubjectId = null;
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      subjectsScreen.classList.add("hidden");
+      profileScreen.classList.add("hidden");
+      subjectQaScreen.classList.add("hidden");
+      recentScreen.classList.remove("hidden");
+      setActiveNavTab("recent");
+      screenIndicator.textContent = "Questions récentes";
+      renderRecentQuestions();
+    }
+
+    function goToProfileScreen() {
+      selectedSubjectId = null;
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      subjectsScreen.classList.add("hidden");
+      recentScreen.classList.add("hidden");
+      subjectQaScreen.classList.add("hidden");
+      profileScreen.classList.remove("hidden");
+      setActiveNavTab("profile");
+      screenIndicator.textContent = "Mon profil";
+      renderProfileScreen();
+    }
+
+    function goToSubjectQaScreen(subjectId) {
+      const subj = SUBJECTS.find(s => s.id === subjectId);
+      if (!subj) return;
+      selectedSubjectId = subj.id;
+      searchQuery = "";
+      searchInput.value = "";
+      sortMode = "recent";
+      document.querySelectorAll(".sort-pill").forEach(p => p.classList.toggle("active", p.dataset.sort === "recent"));
+      if (newSubjects[subj.id]) {
+        delete newSubjects[subj.id];
+        saveNewSubjects();
+      }
+      onboardingScreen.classList.add("hidden");
+      mainShell.classList.remove("hidden");
+      subjectsScreen.classList.add("hidden");
+      recentScreen.classList.add("hidden");
+      profileScreen.classList.add("hidden");
+      subjectQaScreen.classList.remove("hidden");
+      setActiveNavTab("subjects");
+      screenIndicator.textContent = subj.label;
+      activeSubjectBadge.className = `active-subject-badge ${subj.cls}`;
+      activeSubjectBadge.textContent = subj.label;
+      renderQuestionsForSelectedSubject();
+    }
+
+    function renderSubjectsGrid() {
+      subjectsGrid.innerHTML = "";
+      SUBJECTS.forEach(subj => {
+        const count = questions.filter(q => q.subject === subj.id).length;
+        const hasNew = Boolean(newSubjects[subj.id]);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `subject-tile ${subj.cls}`;
+        tile.innerHTML = `
+          <div class="tile-top">
+            <div class="subject-tile-title">${escapeHtml(subj.label)}</div>
+            ${hasNew ? `<span class="nouveau-badge">Nouveau</span>` : ""}
+          </div>
+          <div class="subject-tile-sub">${count} question${count > 1 ? "s" : ""} →</div>
+        `;
+        tile.addEventListener("click", () => goToSubjectQaScreen(subj.id));
+        subjectsGrid.appendChild(tile);
+      });
+    }
+
+    function renderProfileScreen() {
+      const myQuestions = questions.filter(q => isOwner(q.authorId, q.author));
+      let myReplies = 0;
+      let myBest = 0;
+      questions.forEach(q => {
+        (q.replies || []).forEach(r => {
+          if (isOwner(r.authorId, r.author)) {
+            myReplies += 1;
+            if (q.bestReplyId === r.id) myBest += 1;
+          }
+        });
+      });
+      document.getElementById("statQuestions").textContent = String(myQuestions.length);
+      document.getElementById("statReplies").textContent = String(myReplies);
+      document.getElementById("statBest").textContent = String(myBest);
+      document.getElementById("profileDetails").textContent =
+        `Nom : ${currentUser?.name || ""} — E-mail : ${currentUser?.email || ""}`;
+    }
+
+    function buildQuestionCardElement(q, options = {}) {
+      const subj = SUBJECTS.find(s => s.id === q.subject) || SUBJECTS[0];
+      const orderedReplies = getOrderedReplies(q);
+      const canDeleteQuestion = isOwner(q.authorId, q.author);
+
+      const card = document.createElement("article");
+      card.className = "question-card";
+      card.innerHTML = `
+        <div class="q-header">
+          <div class="q-header-left">
+            <span class="active-subject-badge ${subj.cls}" style="padding:4px 12px;font-size:0.78rem;">${escapeHtml(subj.label)}</span>
+          </div>
+          <div class="q-header-right">
+            <span class="q-author">Par ${escapeHtml(q.author || "Membre")}</span>
+            <button type="button" class="btn btn-secondary btn-sm share-q-btn">Partager</button>
+            ${options.showOpenSubject ? `<button type="button" class="btn btn-secondary btn-sm open-subj-btn">Ouvrir matière</button>` : ""}
+            ${canDeleteQuestion ? `<button type="button" class="btn btn-danger-soft btn-sm delete-q-btn">Supprimer</button>` : ""}
+          </div>
+        </div>
+        <h3 class="q-title">${escapeHtml(q.title)}</h3>
+        <p class="q-body">${escapeHtml(q.body)}</p>
+        ${q.link ? `<a href="${escapeHtml(q.link)}" target="_blank" rel="noopener noreferrer" class="ref-link">🔗 ${escapeHtml(q.link)}</a>` : ""}
+        ${q.code ? `<pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>` : ""}
+        <div class="replies-box">
+          ${orderedReplies.length ? orderedReplies.map((r) => {
+            const isBest = q.bestReplyId === r.id;
+            const liked = hasUserLikedReply(r);
+            const likesCount = getReplyLikesCount(r);
+            return `
+              <div class="reply-item ${isBest ? "is-best" : ""}">
+                <div>
+                  <div class="reply-meta">
+                    ${escapeHtml(r.author || "Membre")}
+                    ${isBest ? `<span class="best-tag">Meilleure réponse</span>` : ""}
+                  </div>
+                  <div class="reply-text">${escapeHtml(r.text)}</div>
+                </div>
+                <div class="reply-actions">
+                  <button type="button" class="like-btn ${liked ? "liked" : ""}" data-rid="${escapeHtml(r.id)}">👍 ${likesCount}</button>
+                  ${canDeleteQuestion ? `<button type="button" class="best-btn ${isBest ? "active" : ""}" data-rid="${escapeHtml(r.id)}">${isBest ? "✓ Meilleure" : "Meilleure réponse"}</button>` : ""}
+                  ${isOwner(r.authorId, r.author) ? `<button type="button" class="btn btn-danger-soft btn-sm delete-r-btn" data-rid="${escapeHtml(r.id)}">Supprimer</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("") : `<div style="font-size:0.84rem;color:var(--text-muted);">Aucune réponse pour l'instant.</div>`}
+        </div>
+        <form class="reply-form">
+          <input type="text" placeholder="Écrire une réponse..." required />
+          <button type="submit" class="btn btn-reply-green btn-sm">Répondre</button>
+        </form>
+      `;
+
+      card.querySelector(".share-q-btn").addEventListener("click", () => {
+        const shareText = `${subj.label} — ${q.title}\n${window.location.href}`;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(shareText).then(() => showToast("Lien et titre copiés")).catch(() => showToast("Partage prêt"));
+        } else {
+          showToast("Partage prêt");
+        }
+      });
+
+      const openSubjBtn = card.querySelector(".open-subj-btn");
+      if (openSubjBtn) {
+        openSubjBtn.addEventListener("click", () => goToSubjectQaScreen(subj.id));
+      }
+
+      const delQBtn = card.querySelector(".delete-q-btn");
+      if (delQBtn) {
+        delQBtn.addEventListener("click", async () => {
+          if (!isOwner(q.authorId, q.author)) return;
+          questions = questions.filter(item => item.id !== q.id);
+          saveQuestionsLocal();
+          if (firestoreSync?.deleteQuestion) await firestoreSync.deleteQuestion(q.id);
+          refreshCurrentView();
+        });
+      }
+
+      card.querySelector(".reply-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const input = ev.target.querySelector("input");
+        const text = input.value.trim();
+        if (!text) return;
+        const replies = ensureReplyIds(q);
+        replies.push({
+          id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          authorId: currentUser?.id || null,
+          author: currentUser?.name || "Membre",
+          text,
+          likedBy: [],
+          likes: 0
+        });
+        saveQuestionsLocal();
+        if (firestoreSync?.updateQuestion) await firestoreSync.updateQuestion(q.id, { replies: q.replies });
+        refreshCurrentView();
+      });
+
+      card.querySelectorAll(".like-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser?.id) return;
+          const replies = ensureReplyIds(q);
+          const target = replies.find(item => item.id === btn.dataset.rid);
+          if (!target) return;
+          const likedBy = Array.isArray(target.likedBy) ? [...target.likedBy] : [];
+          const idx = likedBy.indexOf(currentUser.id);
+          if (idx >= 0) {
+            likedBy.splice(idx, 1);
+          } else {
+            likedBy.push(currentUser.id);
+          }
+          target.likedBy = likedBy;
+          target.likes = likedBy.length;
+          saveQuestionsLocal();
+          if (firestoreSync?.updateQuestion) await firestoreSync.updateQuestion(q.id, { replies });
+          refreshCurrentView();
+        });
+      });
+
+      card.querySelectorAll(".best-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!canDeleteQuestion) return;
+          const rId = btn.dataset.rid;
+          q.bestReplyId = q.bestReplyId === rId ? null : rId;
+          saveQuestionsLocal();
+          if (firestoreSync?.updateQuestion) await firestoreSync.updateQuestion(q.id, { bestReplyId: q.bestReplyId });
+          refreshCurrentView();
+        });
+      });
+
+      card.querySelectorAll(".delete-r-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const replies = ensureReplyIds(q);
+          const target = replies.find(item => item.id === btn.dataset.rid);
+          if (!target || !isOwner(target.authorId, target.author)) return;
+          if (q.bestReplyId === target.id) q.bestReplyId = null;
+          q.replies = replies.filter(item => item.id !== target.id);
+          saveQuestionsLocal();
+          if (firestoreSync?.updateQuestion) {
+            await firestoreSync.updateQuestion(q.id, { replies: q.replies, bestReplyId: q.bestReplyId });
+          }
+          refreshCurrentView();
+        });
+      });
+
+      return card;
+    }
+
+    function renderRecentQuestions() {
+      const sorted = [...questions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 20);
+      if (!sorted.length) {
+        recentQuestionsList.innerHTML = `<div class="card-box"><p style="color:var(--text-muted);">Aucune question publiée pour le moment.</p></div>`;
+        return;
+      }
+      recentQuestionsList.innerHTML = "";
+      sorted.forEach(q => recentQuestionsList.appendChild(buildQuestionCardElement(q, { showOpenSubject: true })));
+    }
+
+    function renderQuestionsForSelectedSubject() {
+      const subj = SUBJECTS.find(s => s.id === selectedSubjectId);
+      let list = questions.filter(q => q.subject === selectedSubjectId);
+
+      if (sortMode === "unanswered") {
+        list = list.filter(q => !(q.replies && q.replies.length));
+      }
+
+      if (searchQuery) {
+        list = list.filter(q => {
+          const inTitle = (q.title || "").toLowerCase().includes(searchQuery);
+          const inBody = (q.body || "").toLowerCase().includes(searchQuery);
+          const inReplies = (q.replies || []).some(r => (r.text || "").toLowerCase().includes(searchQuery));
+          return inTitle || inBody || inReplies;
+        });
+      }
+
+      if (!list.length) {
+        const msg = searchQuery || sortMode !== "recent"
+          ? "Aucune question ne correspond au filtre ou à la recherche actuelle."
+          : `Aucune question pour ${subj?.label || "cette matière"} pour le moment.`;
+        questionsList.innerHTML = `<div class="card-box"><p style="color:var(--text-muted);">${escapeHtml(msg)}</p></div>`;
+        return;
+      }
+
+      questionsList.innerHTML = "";
+      list.forEach(q => questionsList.appendChild(buildQuestionCardElement(q)));
+    }
+
+    avatarInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        avatarDataUrl = String(reader.result || "");
+        renderAvatarBox(avatarPreview, document.getElementById("userName").value || "SW", avatarDataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearAvatarBtn.addEventListener("click", () => {
+      avatarDataUrl = "";
+      avatarInput.value = "";
+      renderAvatarBox(avatarPreview, document.getElementById("userName").value || "SW", "");
+    });
+
+    function handleContinue(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById("userName").value.trim();
+      const email = document.getElementById("userEmail").value.trim();
+      if (!name || !email) {
+        onboardingError.textContent = "Merci de remplir le nom et l'adresse e-mail.";
+        onboardingError.classList.remove("hidden");
+        return;
+      }
+      onboardingError.classList.add("hidden");
+      currentUser = {
+        id: currentUser?.id || ("usr_" + Date.now()),
+        name,
+        email,
+        avatar: avatarDataUrl
+      };
+      writeStore(USER_KEY, JSON.stringify(currentUser));
+      goToSubjectsScreen();
+    }
+
+    onboardingForm.addEventListener("submit", handleContinue);
+    document.getElementById("continueBtn").addEventListener("click", handleContinue);
+    document.getElementById("switchAccountBtn").addEventListener("click", goToOnboarding);
+    document.getElementById("openEditAccountBtn").addEventListener("click", goToOnboarding);
+    document.getElementById("backToSubjectsBtn").addEventListener("click", goToSubjectsScreen);
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (tab === "subjects") goToSubjectsScreen();
+        else if (tab === "recent") goToRecentScreen();
+        else if (tab === "profile") goToProfileScreen();
+      });
+    });
+
+    document.querySelectorAll(".sort-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sortMode = btn.dataset.sort;
+        document.querySelectorAll(".sort-pill").forEach(p => p.classList.toggle("active", p === btn));
+        renderQuestionsForSelectedSubject();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderQuestionsForSelectedSubject();
+    });
+
+    questionForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedSubjectId) return;
+      const title = document.getElementById("qTitle").value.trim();
+      const body = document.getElementById("qBody").value.trim();
+      const link = document.getElementById("qLink").value.trim();
+      const code = document.getElementById("qCode").value.trim();
+      if (!title || !body) return;
+
+      const newQ = {
+        id: "q_" + Date.now(),
+        subject: selectedSubjectId,
+        title,
+        body,
+        link,
+        code,
+        authorId: currentUser?.id || null,
+        author: currentUser?.name || "Membre",
+        createdAt: Date.now(),
+        bestReplyId: null,
+        replies: []
+      };
+
+      questions = [newQ, ...questions];
+      newSubjects[selectedSubjectId] = true;
+      saveNewSubjects();
+      saveQuestionsLocal();
+      if (firestoreSync?.addQuestion) await firestoreSync.addQuestion(newQ);
+      questionForm.reset();
+      renderQuestionsForSelectedSubject();
+    });
+
+    if (currentUser && currentUser.name && currentUser.email) {
+      goToSubjectsScreen();
+    } else {
+      goToOnboarding();
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, query, orderBy, onSnapshot,
+      doc, setDoc, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    try {
+      const app = initializeApp({ projectId: "sawal-e198f" });
+      const db = getFirestore(app);
+      const colRef = collection(db, "questions");
+      const qRef = query(colRef, orderBy("createdAt", "desc"));
+
+      window.__setFirestoreSync?.({
+        addQuestion: async (qObj) => {
+          await setDoc(doc(db, "questions", qObj.id), qObj);
+        },
+        updateQuestion: async (qId, patch) => {
+          await updateDoc(doc(db, "questions", qId), patch);
+        },
+        deleteQuestion: async (qId) => {
+          await deleteDoc(doc(db, "questions", qId));
+        }
+      });
+
+      onSnapshot(qRef, (snap) => {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.__applyCloudQuestions?.(items);
+      }, () => {});
+    } catch (_) {}
+  </script>
+</body>
+</html>
